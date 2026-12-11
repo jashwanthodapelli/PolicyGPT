@@ -1,0 +1,265 @@
+<section class="admin-dashboard">
+
+  <!-- =====================================================
+       WELCOME SECTION
+  ====================================================== -->
+
+  <section class="dash-welcome">
+
+    <div class="dash-welcome__text">
+
+      <p class="dash-welcome__eyebrow">
+        ADMIN DASHBOARD
+      </p>
+
+      <h1 class="dash-welcome__title">
+        Welcome back, <span class="dash-welcome__title-user">{{ userName }}</span>!
+      </h1>
+
+      <p class="dash-welcome__sub">
+        Manage government policies, schemes, users and platform
+        activities from your admin dashboard.
+      </p>
+
+    </div>
+
+
+    <!-- Dashboard hero photo is applied via .dash-welcome background
+         (/images/image.png). The retired CSS building illustration
+         was removed so it never covers the photo. -->
+
+  </section>
+
+
+  <!-- =====================================================
+       STATISTICS
+  ====================================================== -->
+
+  <section class="dash-stats" aria-label="Admin dashboard statistics">
+
+    @for (card of statCards; track card.label) {
+
+    <article class="dash-stat-card" [routerLink]="card.route" [style.cursor]="card.route ? 'pointer' : 'default'">
+
+      <div class="dash-stat-card__icon" [class.dash-stat-card__icon--blue]="card.color === 'blue'"
+        [class.dash-stat-card__icon--orange]="card.color === 'orange'"
+        [class.dash-stat-card__icon--green]="card.color === 'green'"
+        [class.dash-stat-card__icon--purple]="card.color === 'purple'">
+
+        <span class="material-icons" aria-hidden="true">
+          {{ card.icon }}
+        </span>
+
+      </div>
+
+
+      <div class="dash-stat-card__content">
+
+        <p class="dash-stat-card__value" [appCountUp]="loadingStats ? '—' : (card.value ?? 0)">
+          {{ loadingStats ? '—' : (card.value ?? 0) }}
+        </p>
+
+        <p class="dash-stat-card__label">
+          {{ card.label }}
+        </p>
+
+        <p class="dash-stat-card__sub">
+          {{ card.sublabel }}
+        </p>
+
+      </div>
+
+    </article>
+
+    }
+
+  </section>
+
+
+  <!-- =====================================================
+       ADMIN PANELS
+  ====================================================== -->
+
+  <section class="dash-panels">
+
+
+    <!-- ===================================================
+         SCHEMES
+    ==================================================== -->
+
+    <article class="dash-panel">
+
+      <div class="dash-panel__header">
+
+        <h2>
+          <a routerLink="/dashboard/admin/schemes" class="dash-panel__header-title-link">Schemes</a>
+        </h2>
+
+        <a routerLink="/dashboard/admin/schemes" class="dash-panel__link">
+          View All
+        </a>
+
+      </div>
+
+      @if (loadingSchemes) {
+      <div class="dash-panel-loading" style="padding: 24px; text-align: center; color: #64748b;">
+        <p>Loading schemes...</p>
+      </div>
+      } @else if (schemesError) {
+      <div class="dash-panel-error" style="padding: 24px; text-align: center; color: #dc2626;">
+        <p>{{ schemesError }}</p>
+        <button type="button" (click)="loadRecentSchemes()"
+          style="margin-top: 8px; cursor: pointer; padding: 4px 12px; border-radius: 4px; border: 1px solid #cbd5e1;">Retry</button>
+      </div>
+      } @else if (schemes.length === 0) {
+      <div class="dash-panel-empty" style="padding: 24px; text-align: center; color: #64748b;">
+        <p>No schemes found in the system.</p>
+      </div>
+      } @else {
+
+      <ul class="dash-list">
+
+        @for (scheme of schemes; track scheme.id) {
+
+        <li class="dash-list__item">
+
+          <div class="dash-list__icon-wrap" [ngStyle]="scheme.catStyle">
+
+            <span class="material-icons">
+              {{ scheme.catIcon }}
+            </span>
+
+          </div>
+
+
+          <div class="dash-list__details">
+
+            <p class="dash-list__title">
+              {{ scheme.title }}
+            </p>
+
+            @if (scheme.ministry?.trim()) {
+            <p class="dash-list__meta">
+              {{ scheme.ministry }}
+            </p>
+            }
+
+          </div>
+
+
+          <a [routerLink]="['/dashboard/admin/schemes', scheme.id]" class="dash-list__action">
+            View Details
+          </a>
+
+        </li>
+
+        }
+
+      </ul>
+
+      }
+
+      <a routerLink="/dashboard/admin/schemes" class="dash-panel__footer-link">
+
+        See More Schemes
+
+        <span class="material-icons">
+          arrow_forward
+        </span>
+
+      </a>
+
+    </article>
+
+
+    <!-- ===================================================
+         POLICIES
+    ==================================================== -->
+
+    <article class="dash-panel">
+
+      <div class="dash-panel__header">
+
+        <h2>
+          <a routerLink="/dashboard/admin/policies" class="dash-panel__header-title-link">Policies</a>
+        </h2>
+
+        <a routerLink="/dashboard/admin/policies" class="dash-panel__link">
+          View All
+        </a>
+
+      </div>
+
+      @if (loadingPolicies) {
+      <div class="dash-panel-loading" style="padding: 24px; text-align: center; color: #64748b;">
+        <p>Loading policies...</p>
+      </div>
+      } @else if (policiesError) {
+      <div class="dash-panel-error" style="padding: 24px; text-align: center; color: #dc2626;">
+        <p>{{ policiesError }}</p>
+        <button type="button" (click)="loadRecentPolicies()"
+          style="margin-top: 8px; cursor: pointer; padding: 4px 12px; border-radius: 4px; border: 1px solid #cbd5e1;">Retry</button>
+      </div>
+      } @else if (policies.length === 0) {
+      <div class="dash-panel-empty" style="padding: 24px; text-align: center; color: #64748b;">
+        <p>No policies found in the system.</p>
+      </div>
+      } @else {
+
+      <ul class="dash-list">
+
+        @for (policy of policies; track policy.id) {
+
+        <li class="dash-list__item">
+
+          <div class="dash-list__icon-wrap" [ngStyle]="policy.catStyle">
+
+            <span class="material-icons">
+              {{ policy.catIcon }}
+            </span>
+
+          </div>
+
+
+          <div class="dash-list__details">
+
+            <p class="dash-list__title">
+              {{ policy.title }}
+            </p>
+
+            @if (policy.ministry?.trim()) {
+            <p class="dash-list__meta">
+              {{ policy.ministry }}
+            </p>
+            }
+
+          </div>
+
+
+          <a [routerLink]="['/dashboard/admin/policies', policy.id]" class="dash-list__action">
+            View Details
+          </a>
+
+        </li>
+
+        }
+
+      </ul>
+
+      }
+
+      <a routerLink="/dashboard/admin/policies" class="dash-panel__footer-link">
+
+        See More Policies
+
+        <span class="material-icons">
+          arrow_forward
+        </span>
+
+      </a>
+
+    </article>
+
+  </section>
+
+</section>

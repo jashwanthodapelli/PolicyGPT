@@ -1,0 +1,495 @@
+<div class="citizen-dashboard">
+
+  <!-- =====================================================
+       WELCOME
+       ===================================================== -->
+
+  <section class="dash-welcome">
+
+    <div class="dash-welcome__text">
+
+      <p class="dash-welcome__eyebrow">
+        CITIZEN DASHBOARD
+      </p>
+
+      <h1 class="dash-welcome__title">
+        Welcome back, <span class="dash-welcome__title-user">{{ userName }}</span>!
+      </h1>
+
+      <p class="dash-welcome__sub">
+        Find the right policies and schemes that match
+        your profile and needs.
+      </p>
+
+    </div>
+
+
+    <!-- Dashboard hero photo is applied via .dash-welcome background
+         (/images/image.png). The retired CSS building illustration
+         was removed so it never covers the photo. -->
+
+  </section>
+
+
+  <!-- =====================================================
+       STATISTICS
+       ===================================================== -->
+
+  <section class="dash-stats" aria-label="Dashboard statistics">
+
+    @for (
+    card of statCards;
+    track card.label
+    ) {
+
+    <article class="dash-stat-card">
+
+      <div class="dash-stat-card__icon" [ngClass]="
+            'dash-stat-card__icon--' + card.color
+          ">
+
+        <span class="material-icons" aria-hidden="true">
+          {{ card.icon }}
+        </span>
+
+      </div>
+
+
+      <div class="dash-stat-card__content">
+
+        @if (loadingStats) {
+
+        <app-loading-indicator size="sm" message=""></app-loading-indicator>
+
+        } @else {
+
+        <p class="dash-stat-card__value" [appCountUp]="card.value ?? 0">
+          {{ card.value ?? 0 }}
+        </p>
+
+        }
+
+        <p class="dash-stat-card__label">
+          {{ card.label }}
+        </p>
+
+
+        @if (
+        !loadingStats &&
+        card.sub
+        ) {
+
+        <p class="dash-stat-card__sub">
+          {{ card.sub }}
+        </p>
+
+        }
+
+      </div>
+
+    </article>
+
+    }
+
+  </section>
+
+
+  <!-- =====================================================
+       FIRST ROW (panels render only with data or while loading)
+       ===================================================== -->
+
+  @if (showSchemesPanel || showPoliciesPanel) {
+
+  <section class="dash-panels">
+
+
+    <!-- ===================================================
+         ELIGIBLE SCHEMES
+         =================================================== -->
+
+    @if (showSchemesPanel) {
+
+    <article class="dash-panel">
+
+      <div class="dash-panel__header">
+
+        <h2>
+          Featured Schemes for You
+        </h2>
+
+        <a routerLink="/dashboard/citizen/schemes" class="dash-panel__link">
+          View All
+        </a>
+
+      </div>
+
+
+      @if (loadingSchemes) {
+
+      <div class="dash-loader">
+
+        <div class="dash-spinner"></div>
+
+        <span>
+          Loading schemes...
+        </span>
+
+      </div>
+
+      } @else {
+
+      <ul class="dash-list">
+
+        @for (
+        scheme of eligibleSchemes;
+        track scheme.name
+        ) {
+
+        <li class="dash-list__item">
+
+          <div class="
+                  dash-list__icon-wrap
+                " [ngStyle]="scheme.catStyle">
+
+            <span class="material-icons" aria-hidden="true">
+              {{ scheme.catIcon }}
+            </span>
+
+          </div>
+
+
+          <div class="dash-list__details">
+
+            <p class="dash-list__title">
+              {{ scheme.name }}
+            </p>
+
+            @if (scheme.ministry?.trim()) {
+            <p class="dash-list__meta">
+              {{ scheme.ministry }}
+            </p>
+            }
+
+          </div>
+
+
+          <a [routerLink]="scheme.id ? ['/dashboard/citizen/schemes', scheme.id] : '/dashboard/citizen/schemes'" class="dash-list__action">
+            View Details
+          </a>
+
+        </li>
+
+        }
+
+      </ul>
+
+      }
+
+
+      <a routerLink="/dashboard/citizen/eligibility" class="dash-panel__footer-link">
+
+        Check Eligibility for More Schemes
+
+        <span class="material-icons" aria-hidden="true">
+          arrow_forward
+        </span>
+
+      </a>
+
+    </article>
+
+    }
+
+
+    <!-- ===================================================
+         SAVED / RECOMMENDED POLICIES
+         =================================================== -->
+
+    @if (showPoliciesPanel) {
+
+    <article class="dash-panel">
+
+      <div class="dash-panel__header">
+
+        <h2>
+          Available Policies
+        </h2>
+
+        <a routerLink="/dashboard/citizen/policies" class="dash-panel__link">
+          View All
+        </a>
+
+      </div>
+
+
+      @if (loadingPolicies) {
+
+      <div class="dash-loader">
+
+        <div class="dash-spinner"></div>
+
+        <span>
+          Loading policies...
+        </span>
+
+      </div>
+
+      } @else {
+
+      <ul class="dash-list">
+
+        @for (
+        policy of savedPolicies;
+        track policy.name
+        ) {
+
+        <li class="dash-list__item">
+
+          <div class="
+                  dash-list__icon-wrap
+                " [ngStyle]="policy.catStyle">
+
+            <span class="material-icons" aria-hidden="true">
+              {{ policy.catIcon }}
+            </span>
+
+          </div>
+
+
+          <div class="dash-list__details">
+
+            <p class="dash-list__title">
+              {{ policy.name }}
+            </p>
+
+            @if (policy.ministry?.trim()) {
+            <p class="dash-list__meta">
+              {{ policy.ministry }}
+            </p>
+            }
+
+            <p class="dash-list__submeta">
+              Published on {{ policy.savedOn }}
+            </p>
+
+          </div>
+
+
+          <a [routerLink]="policy.id ? ['/dashboard/citizen/policies', policy.id] : '/dashboard/citizen/policies'" class="dash-list__action">
+            View Details
+          </a>
+
+        </li>
+
+        }
+
+      </ul>
+
+      }
+
+
+      <a routerLink="/dashboard/citizen/policies" class="dash-panel__footer-link">
+
+        See More Policies
+
+        <span class="material-icons" aria-hidden="true">
+          arrow_forward
+        </span>
+
+      </a>
+
+    </article>
+
+    }
+
+  </section>
+
+  }
+
+
+  <!-- =====================================================
+       SECOND ROW (panels render only with data or while loading)
+       ===================================================== -->
+
+  @if (showHistoryPanel || showSavedItemsPanel) {
+
+  <section class="dash-panels dash-panels--bottom">
+
+
+    <!-- ===================================================
+         SEARCH HISTORY
+         =================================================== -->
+
+    @if (showHistoryPanel) {
+
+    <article class="dash-panel">
+
+      <div class="dash-panel__header">
+
+        <h2>
+          Search History
+        </h2>
+
+        <a routerLink="/dashboard/citizen/schemes" class="dash-panel__link">
+          Explore
+        </a>
+
+      </div>
+
+
+      @if (loadingHistory) {
+
+      <div class="dash-loader">
+
+        <div class="dash-spinner"></div>
+
+        <span>
+          Loading history...
+        </span>
+
+      </div>
+
+      } @else {
+
+      <ul class="dash-list">
+
+        @for (
+        history of searchHistory;
+        track history.name
+        ) {
+
+        <li class="dash-list__item">
+
+          <div class="
+                  dash-list__icon-wrap
+                  dash-list__icon-wrap--policy
+                ">
+
+            <span class="material-icons" aria-hidden="true">
+              history
+            </span>
+
+          </div>
+
+
+          <div class="dash-list__details">
+
+            <p class="dash-list__title">
+              {{ history.name }}
+            </p>
+
+            <p class="dash-list__meta">
+              Type: {{ history.filters }}
+            </p>
+
+          </div>
+
+
+          <a routerLink="/dashboard/citizen/schemes" [queryParams]="{
+                  keyword: history.name
+                }" class="dash-list__action">
+            Search Again
+          </a>
+
+        </li>
+
+        }
+
+      </ul>
+
+      }
+
+    </article>
+
+    }
+
+
+    <!-- ===================================================
+         SAVED ITEMS (real user records from Saved Items API)
+         =================================================== -->
+
+    @if (showSavedItemsPanel) {
+
+    <article class="dash-panel">
+
+      <div class="dash-panel__header">
+
+        <h2>
+          Saved Items
+        </h2>
+
+        <a routerLink="/dashboard/citizen/saved" class="dash-panel__link">
+          View All
+        </a>
+
+      </div>
+
+
+      @if (loadingSavedItems) {
+
+      <div class="dash-loader">
+
+        <div class="dash-spinner"></div>
+
+        <span>
+          Loading saved items...
+        </span>
+
+      </div>
+
+      } @else {
+
+      <ul class="dash-list">
+
+        @for (
+        item of savedItemsPreview;
+        track (item.kind + ':' + item.id)
+        ) {
+
+        <li class="dash-list__item">
+
+          <div class="dash-list__icon-wrap" [ngStyle]="item.catStyle">
+
+            <span class="material-icons" aria-hidden="true">
+              {{ item.catIcon }}
+            </span>
+
+          </div>
+
+
+          <div class="dash-list__details">
+
+            <p class="dash-list__title">
+              {{ item.name }}
+            </p>
+
+            <p class="dash-list__meta">
+              {{ item.kind === 'policy' ? 'Policy' : 'Scheme' }}@if (item.ministry?.trim()) { · {{ item.ministry }} }
+            </p>
+
+          </div>
+
+
+          <a [routerLink]="item.kind === 'policy'
+            ? (item.id ? ['/dashboard/citizen/policies', item.id] : '/dashboard/citizen/policies')
+            : (item.id ? ['/dashboard/citizen/schemes', item.id] : '/dashboard/citizen/schemes')" class="dash-list__action">
+            View Details
+          </a>
+
+        </li>
+
+        }
+
+      </ul>
+
+      }
+
+    </article>
+
+    }
+
+  </section>
+
+  }
+
+</div>

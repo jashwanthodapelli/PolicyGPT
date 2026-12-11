@@ -1,0 +1,90 @@
+/* =========================================================
+   POLICYGPT GUEST USER LAYOUT
+   Shell styles: layout + main container only.
+   Topbar/nav/drawer/modal styles live in TopbarComponent.
+   ========================================================= */
+
+// =========================================================
+// VARIABLES (only those still referenced by kept rules)
+// =========================================================
+
+$background: #f4f7fc;
+$text-dark: #17233b;
+
+$mobile-topbar-height: 64px;
+
+// =========================================================
+// HOST & BASE
+// =========================================================
+
+:host {
+  display: block;
+  width: 100%;
+  min-height: 100vh;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+:host {
+  display: block;
+  width: 100%;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+.dash-layout {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: $background;
+  color: $text-dark;
+  font-family:
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    Helvetica,
+    Arial,
+    sans-serif;
+  overflow-x: hidden;
+}
+
+// =========================================================
+// MAIN CONTAINER (FULL WIDTH, NO SIDEBAR)
+// Offset for shared guest header: 80px bar + ~36px nav strip.
+// =========================================================
+
+.dash-main-container {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  margin-left: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: 80px;
+  box-sizing: border-box;
+}
+
+.dash-main {
+  width: 100%;
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+// =========================================================
+// RESPONSIVE BREAKPOINTS
+// =========================================================
+
+@media (max-width: 600px) {
+  .dash-main-container {
+    padding-top: $mobile-topbar-height;
+  }
+}

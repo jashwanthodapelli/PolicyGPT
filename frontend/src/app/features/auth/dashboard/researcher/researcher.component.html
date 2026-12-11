@@ -1,0 +1,317 @@
+<div class="researcher-page">
+
+  <!-- =====================================================
+       WELCOME SECTION
+  ====================================================== -->
+
+  <section class="dash-welcome">
+
+    <div class="dash-welcome__text">
+
+      <p class="dash-welcome__eyebrow">
+        RESEARCHER DASHBOARD
+      </p>
+
+      <h1 class="dash-welcome__title">
+        Welcome back, <span class="dash-welcome__title-user">{{ userName }}</span>!
+      </h1>
+
+      <p class="dash-welcome__sub">
+        Discover, compare and analyze government policies and schemes from your research workspace.
+      </p>
+
+      <div class="dash-welcome__actions">
+        <button type="button" class="dash-welcome-btn dash-welcome-btn--primary" (click)="searchPolicies()">
+          <span class="material-icons">search</span>
+          Search Policies
+        </button>
+
+        <button type="button" class="dash-welcome-btn dash-welcome-btn--secondary" (click)="searchSchemes()">
+          <span class="material-icons">account_balance</span>
+          Explore Schemes
+        </button>
+      </div>
+
+    </div>
+
+
+    <!-- Dashboard hero photo is applied via .dash-welcome background
+         (/images/image.png). The retired CSS building illustration
+         was removed so it never covers the photo. -->
+
+  </section>
+
+
+  <!-- =====================================================
+       STATISTICS (4 Standard KPI Cards)
+  ====================================================== -->
+
+  <section class="dash-stats" aria-label="Researcher dashboard statistics">
+
+    @for (stat of researchStats; track stat.label) {
+
+    <article class="dash-stat-card">
+
+      <div class="dash-stat-card__icon" [class.dash-stat-card__icon--blue]="stat.type === 'blue'"
+        [class.dash-stat-card__icon--orange]="stat.type === 'orange'"
+        [class.dash-stat-card__icon--green]="stat.type === 'green'"
+        [class.dash-stat-card__icon--purple]="stat.type === 'purple'">
+
+        <span class="material-icons" aria-hidden="true">
+          {{ stat.icon }}
+        </span>
+
+      </div>
+
+
+      <div class="dash-stat-card__content">
+
+        <p class="dash-stat-card__value" [appCountUp]="loading ? null : (stat.value ?? 0)">
+          {{ loading ? '—' : (stat.value ?? 0) }}
+        </p>
+
+        <p class="dash-stat-card__label">
+          {{ stat.label }}
+        </p>
+
+        <p class="dash-stat-card__sub">
+          {{ stat.description }}
+        </p>
+
+      </div>
+
+    </article>
+
+    }
+
+  </section>
+
+
+  <!-- =====================================================
+       ROW 1 PANELS: RECENT RESEARCH & QUICK RESEARCH
+  ====================================================== -->
+
+  <section class="dash-panels">
+
+
+    <!-- RECENT RESEARCH PANEL -->
+
+    <article class="dash-panel">
+
+      <div class="dash-panel__header">
+
+        <h2>
+          Recent Research
+        </h2>
+
+        <button type="button" class="dash-panel__link" (click)="viewAllResearch()">
+          View All
+        </button>
+
+      </div>
+
+      @if (loading) {
+      <div class="dash-panel-loading">
+        <p>Loading recent research...</p>
+      </div>
+      } @else if (recentResearch.length === 0) {
+      <div class="dash-panel-empty">
+        <span class="material-icons">history</span>
+        <p>No recent policies or schemes found</p>
+        <small>Explore policies and schemes to start your research history.</small>
+      </div>
+      } @else {
+
+      <ul class="dash-list">
+
+        @for (item of recentResearch; track item.title) {
+
+        <li class="dash-list__item" (click)="openResearchItem(item)" style="cursor: pointer;">
+
+          <div class="dash-list__icon-wrap" [ngStyle]="item.catStyle">
+
+            <span class="material-icons">
+              {{ item.catIcon }}
+            </span>
+
+          </div>
+
+          <div class="dash-list__details">
+
+            <p class="dash-list__title">
+              {{ item.title }}
+            </p>
+
+            <p class="dash-list__meta">
+              {{ item.description }} • <small>{{ item.date }}</small>
+            </p>
+
+          </div>
+
+          <button type="button" class="dash-list__action" (click)="openResearchItem(item); $event.stopPropagation()">
+            View Details
+          </button>
+
+        </li>
+
+        }
+
+      </ul>
+
+      }
+
+      <button type="button" class="dash-panel__footer-link" (click)="viewAllResearch()">
+        See All Research Documents
+        <span class="material-icons">
+          arrow_forward
+        </span>
+      </button>
+
+    </article>
+
+
+    <!-- QUICK RESEARCH PANEL -->
+
+    <article class="dash-panel">
+
+      <div class="dash-panel__header">
+
+        <h2>
+          Quick Research
+        </h2>
+
+      </div>
+
+      <div class="dash-quick-actions-grid">
+
+        @for (action of quickActions; track action.title) {
+
+        <button type="button" class="dash-quick-action-card" (click)="navigateTo(action.route)">
+
+          <div class="dash-quick-action-card__icon">
+            <span class="material-icons">
+              {{ action.icon }}
+            </span>
+          </div>
+
+          <div class="dash-quick-action-card__content">
+            <strong>{{ action.title }}</strong>
+            <small>{{ action.description }}</small>
+          </div>
+
+          <span class="material-icons dash-quick-action-card__arrow">
+            arrow_forward
+          </span>
+
+        </button>
+
+        }
+
+      </div>
+
+    </article>
+
+  </section>
+
+
+  <!-- =====================================================
+       ROW 2 PANELS: RESEARCH INSIGHTS & SAVED RESEARCH
+  ====================================================== -->
+
+  <section class="dash-panels dash-panels--bottom">
+
+
+    <!-- RESEARCH INSIGHTS (TREND BARS) PANEL -->
+
+    <article class="dash-panel">
+
+      <div class="dash-panel__header">
+
+        <h2>
+          Research Insights
+        </h2>
+
+        <button type="button" class="dash-panel__link" (click)="viewAnalytics()">
+          View Analytics
+        </button>
+
+      </div>
+
+      <p class="dash-panel-subtext">
+        Monthly policy release trends across monitored government ministries.
+      </p>
+
+      <div class="dash-trends-body">
+
+        <div class="dash-trends-bars">
+
+          @for (bar of trendBars; track bar.monthName) {
+
+          <div class="dash-trend-col">
+
+            <div class="dash-trend-track">
+              <div class="dash-trend-fill" [style.height.%]="bar.heightPercent" [title]="bar.count + ' policies'"></div>
+            </div>
+
+            <span class="dash-trend-label">{{ bar.monthName }}</span>
+
+          </div>
+
+          }
+
+        </div>
+
+      </div>
+
+      <button type="button" class="dash-panel__footer-link" (click)="viewAnalytics()">
+        Explore Advanced Trends &amp; Analytics
+        <span class="material-icons">
+          arrow_forward
+        </span>
+      </button>
+
+    </article>
+
+
+    <!-- SAVED RESEARCH PANEL -->
+
+    <article class="dash-panel">
+
+      <div class="dash-panel__header">
+
+        <h2>
+          Saved Items
+        </h2>
+
+        <button type="button" class="dash-panel__link" (click)="viewSavedResearch()">
+          Explore
+        </button>
+
+      </div>
+
+      <div class="dash-saved-placeholder">
+
+        <div class="dash-saved-icon-circle">
+          <span class="material-icons">bookmark</span>
+        </div>
+
+        <p class="dash-saved-title">Your Research Bookmarks</p>
+
+        <p class="dash-saved-sub">
+          Keep important policies, schemes, and comparisons organized for easy access during your research.
+        </p>
+
+      </div>
+
+      <button type="button" class="dash-panel__footer-link" (click)="searchPolicies()">
+        Browse Government Repository
+        <span class="material-icons">
+          arrow_forward
+        </span>
+      </button>
+
+    </article>
+
+  </section>
+
+</div>

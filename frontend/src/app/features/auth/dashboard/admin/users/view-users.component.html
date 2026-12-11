@@ -1,0 +1,505 @@
+<div class="users-page">
+
+    <!-- =====================================================
+       MAIN CONTENT
+       ===================================================== -->
+
+    <main class="users-content">
+
+        <!-- =====================================================
+         BREADCRUMB
+         ===================================================== -->
+
+        <app-breadcrumb [items]="breadcrumbItems"></app-breadcrumb>
+
+
+        <!-- =====================================================
+         PAGE HEADER
+         ===================================================== -->
+
+        <section class="users-page-header">
+
+            <div>
+
+                <h1>
+                    View Users
+                </h1>
+
+                <p>
+                    View and manage all registered PolicyGPT users.
+                </p>
+
+            </div>
+
+
+            <!-- USER COUNT -->
+
+            <div class="users-page-header__count">
+
+                <span class="material-icons">
+                    groups
+                </span>
+
+                <div>
+
+                    <strong>
+                        {{ filteredUsers.length }}
+                    </strong>
+
+                    <span>
+                        Total Users
+                    </span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+         SUMMARY CARDS
+         ===================================================== -->
+
+        <section class="users-summary">
+
+            <article class="users-summary__card">
+                <div class="users-summary__icon users-summary__icon--administrator">
+                    <span class="material-icons">admin_panel_settings</span>
+                </div>
+                <div><strong>{{ administratorUsers }}</strong><span>Administrator</span></div>
+            </article>
+
+            <article class="users-summary__card">
+                <div class="users-summary__icon users-summary__icon--government">
+                    <span class="material-icons">account_balance</span>
+                </div>
+                <div><strong>{{ governmentUsers }}</strong><span>Government Official</span></div>
+            </article>
+
+            <article class="users-summary__card">
+                <div class="users-summary__icon users-summary__icon--citizen">
+                    <span class="material-icons">person</span>
+                </div>
+                <div><strong>{{ citizenUsers }}</strong><span>Citizen</span></div>
+            </article>
+
+            <article class="users-summary__card">
+                <div class="users-summary__icon users-summary__icon--researcher">
+                    <span class="material-icons">science</span>
+                </div>
+                <div><strong>{{ researcherUsers }}</strong><span>Researcher</span></div>
+            </article>
+
+            <article class="users-summary__card">
+                <div class="users-summary__icon users-summary__icon--organization">
+                    <span class="material-icons">business</span>
+                </div>
+                <div><strong>{{ organizationUsers }}</strong><span>Organization</span></div>
+            </article>
+
+        </section>
+
+
+        @if (isLoading) {
+        <section class="users-loading">
+            <span class="material-icons">sync</span>
+            <p>Loading users from server...</p>
+        </section>
+        }
+
+        @if (!isLoading && loadError) {
+        <section class="users-load-error">
+            <span class="material-icons">error_outline</span>
+            <div>
+                <strong>Unable to load users</strong>
+                <p>{{ loadError }}</p>
+                <button type="button" (click)="loadUsers()">Retry</button>
+            </div>
+        </section>
+        }
+
+        @if (!isLoading && !loadError) {
+        <!-- =====================================================
+         USERS PANEL
+         ===================================================== -->
+
+        <section class="users-panel">
+
+
+            <!-- PANEL HEADER -->
+
+            <div class="users-panel__header">
+
+                <div>
+
+                    <h2>
+                        Registered Users
+                    </h2>
+
+                    <p>
+                        Manage users registered on PolicyGPT.
+                    </p>
+
+                </div>
+
+
+                <!-- RESET -->
+
+                <button type="button" class="users-clear-button" (click)="clearFilters()">
+
+                    <span class="material-icons">
+                        refresh
+                    </span>
+
+                    Reset
+
+                </button>
+
+            </div>
+
+
+            <!-- =====================================================
+           FILTERS
+           ===================================================== -->
+
+            <div class="users-filters">
+
+                <!-- SEARCH -->
+
+                <div class="users-filter users-filter--search">
+
+                    <span class="material-icons">
+                        search
+                    </span>
+
+                    <input type="text" [(ngModel)]="searchText" (ngModelChange)="applyFilters()"
+                        placeholder="Search users..." aria-label="Search users" />
+
+                </div>
+
+
+                <!-- ROLE -->
+
+                <div class="users-filter">
+
+                    <label for="roleFilter">
+                        Role
+                    </label>
+
+                    <app-searchable-select id="roleFilter" size="filter" ariaLabel="Filter by role"
+                        placeholder="All Roles" [searchable]="false" [options]="roleFilterOptions"
+                        [(ngModel)]="selectedRole" (selectionChange)="applyFilters()" />
+
+                </div>
+
+
+                <!-- STATUS -->
+
+                <div class="users-filter">
+
+                    <label for="statusFilter">
+                        Status
+                    </label>
+
+                    <app-searchable-select id="statusFilter" size="filter" ariaLabel="Filter by status"
+                        placeholder="All Status" [searchable]="false" [options]="statusFilterOptions"
+                        [(ngModel)]="selectedStatus" (selectionChange)="applyFilters()" />
+
+                </div>
+
+            </div>
+
+
+            <!-- =====================================================
+           USERS TABLE
+           ===================================================== -->
+
+            <div class="users-table-wrap">
+
+                @if (paginatedUsers.length > 0) {
+
+                <table class="users-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                User
+                            </th>
+
+                            <th>
+                                Role
+                            </th>
+
+                            <th>
+                                Location
+                            </th>
+
+                            <th>
+                                Status
+                            </th>
+
+                            <th>
+                                Joined
+                            </th>
+
+                            <th>
+                                Action
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        @for (user of paginatedUsers; track user.id) {
+
+                        <tr>
+
+                            <!-- USER -->
+
+                            <td>
+
+                                <div class="users-table__user">
+
+                                    <div class="users-table__avatar">
+
+                                        <span class="material-icons">
+                                            {{ getRoleIcon(user.role) }}
+                                        </span>
+
+                                    </div>
+
+                                    <div class="users-table__identity">
+
+                                        <strong>
+                                            {{ user.fullName }}
+                                        </strong>
+
+                                        <span>
+                                            {{ user.email }}
+                                        </span>
+
+                                        <small>
+                                            {{ user.phone }}
+                                        </small>
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+
+                            <!-- ROLE -->
+
+                            <td>
+
+                                <span class="users-role" [class.users-role--citizen]="user.role === 'CITIZEN'"
+                                    [class.users-role--researcher]="user.role === 'RESEARCHER'"
+                                    [class.users-role--organization]="user.role === 'ORGANIZATION'"
+                                    [class.users-role--government]="user.role === 'GOVERNMENT_OFFICIAL'"
+                                    [class.users-role--administrator]="user.role === 'ADMINISTRATOR'">
+
+                                    <span class="material-icons">
+                                        {{ getRoleIcon(user.role) }}
+                                    </span>
+
+                                    {{ getRoleLabel(user.role) }}
+
+                                </span>
+
+                            </td>
+
+
+                            <!-- LOCATION -->
+
+                            <td>
+
+                                <div class="users-location">
+
+                                    <strong>
+                                        {{ user.district }}
+                                    </strong>
+
+                                    <span>
+                                        {{ user.state }}
+                                    </span>
+
+                                </div>
+
+                            </td>
+
+
+                            <!-- STATUS -->
+
+                            <td>
+
+                                <span class="users-status" [class.users-status--active]="user.status === 'Active'"
+                                    [class.users-status--inactive]="user.status === 'Inactive'">
+
+                                    <span></span>
+
+                                    {{ user.status }}
+
+                                </span>
+
+                            </td>
+
+
+                            <!-- JOINED -->
+
+                            <td>
+
+                                <span class="users-date">
+                                    {{ user.joinedDate }}
+                                </span>
+
+                            </td>
+
+
+                            <!-- ACTION -->
+
+                            <td>
+
+                                <button type="button" class="users-view-button" (click)="viewUser(user)">
+
+                                    <span class="material-icons">
+                                        visibility
+                                    </span>
+
+                                    View
+
+                                </button>
+
+                            </td>
+
+                        </tr>
+
+                        }
+
+                    </tbody>
+
+                </table>
+
+                } @else {
+
+                <!-- EMPTY STATE -->
+
+                <div class="users-empty">
+
+                    <div class="users-empty__icon">
+
+                        <span class="material-icons">
+                            person_off
+                        </span>
+
+                    </div>
+
+                    <h3>
+                        No users found
+                    </h3>
+
+                    <p>
+                        Try changing your search or filter options.
+                    </p>
+
+                    <button type="button" (click)="clearFilters()">
+                        Clear Filters
+                    </button>
+
+                </div>
+
+                }
+
+            </div>
+
+
+            <!-- =====================================================
+           PAGINATION
+           ===================================================== -->
+
+            @if (filteredUsers.length > 0) {
+
+            <div class="users-pagination">
+
+                <span class="users-pagination__info">
+
+                    Showing
+
+                    <strong>
+                        {{ ((currentPage - 1) * pageSize) + 1 }}
+                    </strong>
+
+                    -
+
+                    <strong>
+                        {{ displayEnd }}
+                    </strong>
+
+                    of
+
+                    <strong>
+                        {{ filteredUsers.length }}
+                    </strong>
+
+                    users
+
+                </span>
+
+
+                <div class="users-pagination__controls">
+
+                    <!-- PREVIOUS -->
+
+                    <button type="button" class="users-pagination__arrow" [disabled]="currentPage === 1"
+                        (click)="previousPage()" aria-label="Previous page">
+
+                        <span class="material-icons">
+                            chevron_left
+                        </span>
+
+                    </button>
+
+
+                    <!-- PAGE NUMBERS -->
+
+                    <div class="users-pagination__pages">
+                        @for (page of pageNumbers; track page) {
+
+                        <button type="button" class="users-pagination__page"
+                            [class.users-pagination__page--active]="currentPage === page" (click)="goToPage(page)">
+                            {{ page }}
+                        </button>
+
+                        }
+                    </div>
+
+
+                    <!-- NEXT -->
+
+                    <button type="button" class="users-pagination__arrow" [disabled]="currentPage === totalPages"
+                        (click)="nextPage()" aria-label="Next page">
+
+                        <span class="material-icons">
+                            chevron_right
+                        </span>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            }
+
+        </section>
+        }
+
+    </main>
+
+</div>

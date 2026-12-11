@@ -1,0 +1,570 @@
+<div class="government-dashboard">
+
+  <!-- =========================================================
+       WELCOME BANNER
+       ========================================================= -->
+
+  <section class="dash-welcome">
+
+    <div class="dash-welcome__text">
+
+      <p class="dash-welcome__eyebrow">
+        GOVERNMENT DASHBOARD
+      </p>
+
+      <h1 class="dash-welcome__title">
+        Welcome back, <span class="dash-welcome__title-user">{{ userName }}</span>!
+      </h1>
+
+      <p class="dash-welcome__sub">
+        Manage government policies, schemes, applications,
+        and public information from one place.
+      </p>
+
+    </div>
+
+
+    <!-- Dashboard hero photo is applied via .dash-welcome background
+         (/images/image.png). The retired CSS building illustration
+         was removed so it never covers the photo. -->
+
+  </section>
+
+
+  <!-- =========================================================
+       STATISTICS
+       ========================================================= -->
+
+  <section class="dash-stats" aria-label="Government dashboard statistics">
+
+    @for (
+    card of statCards;
+    track card.label
+    ) {
+
+    <article class="dash-stat-card" [routerLink]="card.route" [style.cursor]="card.route ? 'pointer' : 'default'">
+
+      <div class="dash-stat-card__icon" [ngClass]="'dash-stat-card__icon--' + card.color">
+
+        <span class="material-icons">
+          {{ card.icon }}
+        </span>
+
+      </div>
+
+
+      <div class="dash-stat-card__content">
+
+        @if (loadingStats) {
+
+        <app-loading-indicator size="sm" message=""></app-loading-indicator>
+
+        } @else {
+
+        <p class="dash-stat-card__value" [appCountUp]="card.value ?? 0">
+          {{ card.value ?? 0 }}
+        </p>
+
+        }
+
+
+        <p class="dash-stat-card__label">
+          {{ card.label }}
+        </p>
+
+
+        @if (
+        !loadingStats &&
+        card.sub
+        ) {
+
+        <p class="dash-stat-card__sub">
+          {{ card.sub }}
+        </p>
+
+        }
+
+      </div>
+
+    </article>
+
+    }
+
+  </section>
+
+
+  <!-- =========================================================
+       FIRST ROW
+       ========================================================= -->
+
+  <section class="dash-panels">
+
+
+    <!-- =======================================================
+         MY SCHEMES
+         ======================================================= -->
+
+    <article class="dash-panel">
+
+      <div class="dash-panel__header">
+
+        <h2>
+          <a routerLink="/dashboard/government/schemes" class="dash-panel__header-title-link">My Schemes</a>
+        </h2>
+
+        <a routerLink="/dashboard/government/schemes" class="dash-panel__link">
+          View All
+        </a>
+
+      </div>
+
+
+      @if (loadingUpcoming) {
+
+      <div class="dash-loader">
+
+        <div class="dash-spinner"></div>
+
+        <span>
+          Loading schemes...
+        </span>
+
+      </div>
+
+      } @else if (
+      upcomingSchemes.length === 0
+      ) {
+
+      <div class="dash-loader">
+
+        <span class="material-icons">
+          account_balance
+        </span>
+
+        <span>
+          No schemes created yet
+        </span>
+
+      </div>
+
+      } @else {
+
+      <ul class="dash-list">
+
+        @for (
+        scheme of upcomingSchemes;
+        track scheme.name
+        ) {
+
+        <li class="dash-list__item">
+
+          <div class="dash-list__icon-wrap" [ngStyle]="scheme.catStyle">
+
+            <span class="material-icons">
+              {{ scheme.catIcon }}
+            </span>
+
+          </div>
+
+
+          <div class="dash-list__details">
+
+            <p class="dash-list__title">
+              {{ scheme.name }}
+            </p>
+
+            @if (scheme.ministry?.trim() || scheme.status) {
+            <p class="dash-list__meta">
+              @if (scheme.ministry?.trim()) {
+              {{ scheme.ministry }}
+              }
+              @if (scheme.status) {
+              @if (scheme.ministry?.trim()) { • }<strong style="font-size: 0.8rem;">{{ scheme.status }}</strong>
+              }
+            </p>
+            }
+
+          </div>
+
+
+          <a [routerLink]="scheme.id ? ['/dashboard/government/schemes', scheme.id] : '/dashboard/government/schemes/manage'"
+            class="dash-list__action">
+            View Details
+          </a>
+
+        </li>
+
+        }
+
+      </ul>
+
+      }
+
+
+      <a routerLink="/dashboard/government/schemes" class="dash-panel__footer-link">
+
+        View All Schemes
+
+        <span class="material-icons">
+          arrow_forward
+        </span>
+
+      </a>
+
+    </article>
+
+
+    <!-- =======================================================
+         UPLOADED POLICIES
+         ======================================================= -->
+
+    <article class="dash-panel">
+
+      <div class="dash-panel__header">
+
+        <h2>
+          <a routerLink="/dashboard/government/policies" class="dash-panel__header-title-link">Uploaded Policies</a>
+        </h2>
+
+        <a routerLink="/dashboard/government/policies" class="dash-panel__link">
+          View All
+        </a>
+
+      </div>
+
+
+      @if (loadingUploaded) {
+
+      <div class="dash-loader">
+
+        <div class="dash-spinner"></div>
+
+        <span>
+          Loading policies...
+        </span>
+
+      </div>
+
+      } @else if (
+      uploadedPolicies.length === 0
+      ) {
+
+      <div class="dash-loader">
+
+        <span class="material-icons">
+          policy
+        </span>
+
+        <span>
+          No policies uploaded yet
+        </span>
+
+      </div>
+
+      } @else {
+
+      <ul class="dash-list">
+
+        @for (
+        policy of uploadedPolicies;
+        track policy.name
+        ) {
+
+        <li class="dash-list__item">
+
+          <div class="dash-list__icon-wrap" [ngStyle]="policy.catStyle">
+
+            <span class="material-icons">
+              {{ policy.catIcon }}
+            </span>
+
+          </div>
+
+
+          <div class="dash-list__details">
+
+            <p class="dash-list__title">
+              {{ policy.name }}
+            </p>
+
+            @if (policy.ministry?.trim() || policy.status) {
+            <p class="dash-list__meta">
+              @if (policy.ministry?.trim()) {
+              {{ policy.ministry }}
+              }
+              @if (policy.status) {
+              @if (policy.ministry?.trim()) { • }<strong style="font-size: 0.8rem;">{{ policy.status }}</strong>
+              }
+            </p>
+            }
+
+            <p class="dash-list__submeta">
+              Uploaded on {{ policy.savedOn }}
+            </p>
+
+          </div>
+
+
+          <a [routerLink]="policy.id ? ['/dashboard/government/policies', policy.id] : '/dashboard/government/policies/manage'"
+            class="dash-list__action">
+            View Details
+          </a>
+
+        </li>
+
+        }
+
+      </ul>
+
+      }
+
+
+      <a routerLink="/dashboard/government/policies" class="dash-panel__footer-link">
+
+        View All Policies
+
+        <span class="material-icons">
+          arrow_forward
+        </span>
+
+      </a>
+
+    </article>
+
+  </section>
+
+
+  <!-- =========================================================
+       SECOND ROW
+       ========================================================= -->
+
+  <section class="dash-panels
+           dash-panels--bottom">
+
+
+    <!-- =======================================================
+         SEARCH HISTORY
+         ======================================================= -->
+
+    <article class="dash-panel">
+
+      <div class="dash-panel__header">
+
+        <h2>
+          Search History
+        </h2>
+
+        <a routerLink="/dashboard/government/schemes" class="dash-panel__link">
+          View All
+        </a>
+
+      </div>
+
+
+      @if (loadingHistory) {
+
+      <div class="dash-loader">
+
+        <div class="dash-spinner"></div>
+
+        <span>
+          Loading history...
+        </span>
+
+      </div>
+
+      } @else if (
+      searchHistory.length === 0
+      ) {
+
+      <div class="dash-loader">
+
+        <span class="material-icons">
+          history
+        </span>
+
+        <span>
+          No search history yet
+        </span>
+
+      </div>
+
+      } @else {
+
+      <ul class="dash-list">
+
+        @for (
+        history of searchHistory;
+        track history.name
+        ) {
+
+        <li class="dash-list__item">
+
+          <div class="dash-list__icon-wrap
+                       dash-list__icon-wrap--neutral">
+
+            <span class="material-icons">
+              history
+            </span>
+
+          </div>
+
+
+          <div class="dash-list__details">
+
+            <p class="dash-list__title">
+              {{ history.name }}
+            </p>
+
+            <p class="dash-list__meta">
+              Type:
+              {{ history.filters }}
+            </p>
+
+          </div>
+
+
+          <a routerLink="/dashboard/government/schemes" [queryParams]="{
+                  keyword: history.name
+                }" class="dash-list__action">
+            Search Again
+          </a>
+
+        </li>
+
+        }
+
+      </ul>
+
+      }
+
+
+      <a routerLink="/dashboard/government/schemes" class="dash-panel__footer-link">
+
+        Explore Schemes
+
+        <span class="material-icons">
+          arrow_forward
+        </span>
+
+      </a>
+
+    </article>
+
+
+    <!-- =======================================================
+         NOTIFICATIONS
+         ======================================================= -->
+
+    <article class="dash-panel">
+
+      <div class="dash-panel__header">
+
+        <h2>
+          Notifications
+        </h2>
+
+        <a routerLink="/dashboard/government/notifications" class="dash-panel__link">
+          @if (unreadNotifications > 0) {
+          {{ unreadNotifications }} new
+          } @else {
+          View All
+          }
+        </a>
+
+      </div>
+
+
+      @if (loadingNotifications) {
+
+      <div class="dash-loader">
+
+        <div class="dash-spinner"></div>
+
+        <span>
+          Loading notifications...
+        </span>
+
+      </div>
+
+      } @else if (
+      notifications.length === 0
+      ) {
+
+      <div class="dash-loader">
+
+        <span class="material-icons">
+          notifications_none
+        </span>
+
+        <span>
+          No notifications yet
+        </span>
+
+      </div>
+
+      } @else {
+
+      <ul class="dash-list">
+
+        @for (
+        notification of notifications;
+        track notification.notification_id
+        ) {
+
+        <li class="dash-list__item">
+
+          <div class="dash-list__icon-wrap"
+            [ngClass]="notification.is_read ? 'dash-list__icon-wrap--neutral' : 'dash-list__icon-wrap--unread'">
+
+            <span class="material-icons">
+              {{ notification.is_read ? 'notifications_none' : 'notifications' }}
+            </span>
+
+          </div>
+
+
+          <div class="dash-list__details">
+
+            <p class="dash-list__title">
+              {{ notification.title }}
+            </p>
+
+            <p class="dash-list__meta">
+              {{ notification.category || notification.notification_type }}
+              @if (notification.created_at) {
+              · {{ notification.created_at | date: 'mediumDate' }}
+              }
+            </p>
+
+          </div>
+
+
+          <a routerLink="/dashboard/government/notifications" class="dash-list__action">
+            View
+          </a>
+
+        </li>
+
+        }
+
+      </ul>
+
+      }
+
+
+      <a routerLink="/dashboard/government/notifications" class="dash-panel__footer-link">
+
+        View All Notifications
+
+        <span class="material-icons">
+          arrow_forward
+        </span>
+
+      </a>
+
+    </article>
+
+  </section>
+
+</div>

@@ -1,0 +1,438 @@
+<div class="compare-page">
+
+  @if (breadcrumbItems.length > 0) {
+  <app-breadcrumb [items]="breadcrumbItems"></app-breadcrumb>
+  }
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1>Compare Schemes & Policies</h1>
+      <p>Compare approved policies and schemes side by side.</p>
+    </div>
+  </div>
+
+
+  <!-- Loading State -->
+  <app-loading-indicator *ngIf="loading" message="Loading options...">
+  </app-loading-indicator>
+
+
+  <!-- Error State -->
+  <div class="error-state" *ngIf="errorMessage && !loading">
+    <div style="
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+        text-align: center;
+        padding: 2rem;
+      ">
+      <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ef4444"
+        stroke-width="1.5">
+        <circle cx="12" cy="12" r="10"></circle>
+
+        <line x1="15" y1="9" x2="9" y2="15"></line>
+
+        <line x1="9" y1="9" x2="15" y2="15"></line>
+      </svg>
+
+      <h3>Failed to load items</h3>
+
+      <p>{{ errorMessage }}</p>
+
+      <button type="button" class="retry-button" (click)="loadAllItems()">
+        Try Again
+      </button>
+    </div>
+  </div>
+
+
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="
+      !loading &&
+      !errorMessage &&
+      allItems.length === 0
+    ">
+    <div style="
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+        text-align: center;
+        padding: 2rem;
+      ">
+      <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#6b7280"
+        stroke-width="1.5">
+        <circle cx="12" cy="12" r="10"></circle>
+
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+
+      <h3>No approved items found</h3>
+
+      <p>
+        No approved policies or schemes are currently available
+        for comparison.
+      </p>
+
+      <button type="button" class="retry-button" (click)="loadAllItems()">
+        Refresh
+      </button>
+    </div>
+  </div>
+
+
+  <!-- Main Selection Card -->
+  <div class="selection-card" *ngIf="
+      !loading &&
+      !errorMessage &&
+      allItems.length > 0
+    ">
+
+    <div class="card-header">
+      <h2>Select Items to Compare</h2>
+
+      <p>
+        Choose at least two approved schemes or policies to compare.
+      </p>
+    </div>
+
+
+    <!-- =========================================================
+         ITEM 1
+         ========================================================= -->
+
+    <div class="selection-section">
+
+      <label class="item-label">
+        <span class="number">1</span>
+        Item 1
+      </label>
+
+      <div class="search-box">
+
+        <span class="material-icons search-icon">search</span>
+
+        <input type="text" [(ngModel)]="searchItem1" (ngModelChange)="onSearchChange(1)" (focus)="onFocus(1)"
+          (blur)="onBlur(1)" placeholder="Search approved schemes or policies..." />
+
+        <button *ngIf="searchItem1" type="button" class="clear-btn" (click)="clearItem1()">
+          ×
+        </button>
+
+      </div>
+
+
+
+      <!-- Suggestions -->
+      <div class="suggestions" *ngIf="showSuggestions(1)">
+
+        <button type="button" class="suggestion-item" *ngFor="let item of filteredItem1"
+          (mousedown)="selectItem1(item); $event.preventDefault()">
+
+          <div class="suggestion-icon" [ngStyle]="categoryIconStyle(item.category)">
+            <span class="material-icons" aria-hidden="true">{{ categoryIcon(item.category) }}</span>
+          </div>
+
+          <div class="suggestion-content">
+
+            <strong>
+              {{ item.title }}
+            </strong>
+
+            <span>
+              {{ item.type }}
+              ·
+              {{ item.category }}
+              ·
+              {{ item.ministry }}
+            </span>
+
+          </div>
+
+        </button>
+
+
+        <div class="no-results" *ngIf="filteredItem1.length === 0">
+          No matching approved schemes or policies found.
+        </div>
+
+      </div>
+
+
+      <!-- Selected Item -->
+      <div class="selected-item" *ngIf="selectedItem1">
+
+        <div class="selected-icon" [ngStyle]="categoryIconStyle(selectedItem1.category)">
+          <span class="material-icons" aria-hidden="true">{{ categoryIcon(selectedItem1.category) }}</span>
+        </div>
+
+        <div class="selected-content">
+
+          <span class="type-label">
+            {{ selectedItem1.type }}
+          </span>
+
+          <strong>
+            {{ selectedItem1.title }}
+          </strong>
+
+          <small>
+            {{ selectedItem1.ministry }}
+            ·
+            {{ selectedItem1.category }}
+          </small>
+
+        </div>
+
+        <button type="button" class="remove-btn" (click)="clearItem1()">
+          ×
+        </button>
+
+      </div>
+
+    </div>
+
+
+    <!-- =========================================================
+         ITEM 2
+         ========================================================= -->
+
+    <div class="selection-section">
+
+      <label class="item-label">
+        <span class="number">2</span>
+        Item 2
+      </label>
+
+      <div class="search-box">
+
+        <span class="material-icons search-icon">search</span>
+
+        <input type="text" [(ngModel)]="searchItem2" (ngModelChange)="onSearchChange(2)" (focus)="onFocus(2)"
+          (blur)="onBlur(2)" placeholder="Search approved schemes or policies..." />
+
+        <button *ngIf="searchItem2" type="button" class="clear-btn" (click)="clearItem2()">
+          ×
+        </button>
+
+      </div>
+
+
+
+      <!-- Suggestions -->
+      <div class="suggestions" *ngIf="showSuggestions(2)">
+
+        <button type="button" class="suggestion-item" *ngFor="let item of filteredItem2"
+          (mousedown)="selectItem2(item); $event.preventDefault()">
+
+          <div class="suggestion-icon" [ngStyle]="categoryIconStyle(item.category)">
+            <span class="material-icons" aria-hidden="true">{{ categoryIcon(item.category) }}</span>
+          </div>
+
+          <div class="suggestion-content">
+
+            <strong>
+              {{ item.title }}
+            </strong>
+
+            <span>
+              {{ item.type }}
+              ·
+              {{ item.category }}
+              ·
+              {{ item.ministry }}
+            </span>
+
+          </div>
+
+        </button>
+
+
+        <div class="no-results" *ngIf="filteredItem2.length === 0">
+          No matching approved schemes or policies found.
+        </div>
+
+      </div>
+
+
+      <!-- Selected Item -->
+      <div class="selected-item" *ngIf="selectedItem2">
+
+        <div class="selected-icon" [ngStyle]="categoryIconStyle(selectedItem2.category)">
+          <span class="material-icons" aria-hidden="true">{{ categoryIcon(selectedItem2.category) }}</span>
+        </div>
+
+        <div class="selected-content">
+
+          <span class="type-label">
+            {{ selectedItem2.type }}
+          </span>
+
+          <strong>
+            {{ selectedItem2.title }}
+          </strong>
+
+          <small>
+            {{ selectedItem2.ministry }}
+            ·
+            {{ selectedItem2.category }}
+          </small>
+
+        </div>
+
+        <button type="button" class="remove-btn" (click)="clearItem2()">
+          ×
+        </button>
+
+      </div>
+
+    </div>
+
+
+    <!-- =========================================================
+         ITEM 3
+         ========================================================= -->
+
+    <div class="selection-section optional-section">
+
+      <label class="item-label">
+
+        <span class="number optional-number">
+          3
+        </span>
+
+        Item 3
+
+        <span class="optional-text">
+          (Optional)
+        </span>
+
+      </label>
+
+
+      <div class="search-box">
+
+        <span class="material-icons search-icon">search</span>
+
+        <input type="text" [(ngModel)]="searchItem3" (ngModelChange)="onSearchChange(3)" (focus)="onFocus(3)"
+          (blur)="onBlur(3)" placeholder="Add another approved scheme or policy..." />
+
+        <button *ngIf="searchItem3" type="button" class="clear-btn" (click)="clearItem3()">
+          ×
+        </button>
+
+      </div>
+
+
+
+      <!-- Suggestions -->
+      <div class="suggestions" *ngIf="showSuggestions(3)">
+
+        <button type="button" class="suggestion-item" *ngFor="let item of filteredItem3"
+          (mousedown)="selectItem3(item); $event.preventDefault()">
+
+          <div class="suggestion-icon" [ngStyle]="categoryIconStyle(item.category)">
+            <span class="material-icons" aria-hidden="true">{{ categoryIcon(item.category) }}</span>
+          </div>
+
+          <div class="suggestion-content">
+
+            <strong>
+              {{ item.title }}
+            </strong>
+
+            <span>
+              {{ item.type }}
+              ·
+              {{ item.category }}
+              ·
+              {{ item.ministry }}
+            </span>
+
+          </div>
+
+        </button>
+
+
+        <div class="no-results" *ngIf="filteredItem3.length === 0">
+          No matching approved schemes or policies found.
+        </div>
+
+      </div>
+
+
+      <!-- Selected Item -->
+      <div class="selected-item" *ngIf="selectedItem3">
+
+        <div class="selected-icon" [ngStyle]="categoryIconStyle(selectedItem3.category)">
+          <span class="material-icons" aria-hidden="true">{{ categoryIcon(selectedItem3.category) }}</span>
+        </div>
+
+        <div class="selected-content">
+
+          <span class="type-label">
+            {{ selectedItem3.type }}
+          </span>
+
+          <strong>
+            {{ selectedItem3.title }}
+          </strong>
+
+          <small>
+            {{ selectedItem3.ministry }}
+            ·
+            {{ selectedItem3.category }}
+          </small>
+
+        </div>
+
+        <button type="button" class="remove-btn" (click)="clearItem3()">
+          ×
+        </button>
+
+      </div>
+
+    </div>
+
+
+    <!-- Information -->
+    <div class="info-box">
+
+      <div class="info-icon">
+        i
+      </div>
+
+      <div>
+
+        <strong>
+          Compare approved items
+        </strong>
+
+        <p>
+          You can compare any combination of approved schemes
+          and policies. Select at least two items to continue.
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <!-- Compare Button -->
+    <button type="button" class="compare-btn" [disabled]="!canCompare()" (click)="compareNow()">
+
+      <span>
+        Compare Now
+      </span>
+
+      <span class="material-icons arrow">arrow_forward</span>
+
+    </button>
+
+  </div>
+
+</div>

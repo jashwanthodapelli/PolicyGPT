@@ -1,0 +1,17 @@
+<div class="dash-layout guest-context">
+    <app-topbar [guest]="true" [showMenuToggle]="false"></app-topbar>
+
+    <!-- =========================================================
+       MAIN CONTAINER (FULL WIDTH, NO SIDEBAR)
+       ========================================================== -->
+    <div class="dash-main-container">
+        <main class="dash-main">
+            <!-- CHILD PAGE RENDERS HERE -->
+            <router-outlet></router-outlet>
+        </main>
+
+        <!-- FOOTER -->
+        <app-footer></app-footer>
+    </div>
+
+</div>

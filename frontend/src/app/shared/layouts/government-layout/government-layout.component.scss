@@ -1,0 +1,669 @@
+// =========================================================
+// POLICYGPT - GOVERNMENT LAYOUT
+// =========================================================
+
+// =========================================================
+// VARIABLES
+// =========================================================
+
+$primary-navy: #073572;
+$primary-navy-dark: #062b5d;
+
+$background: #f4f7fc;
+$white: #ffffff;
+
+$text-dark: #17233b;
+
+$sidebar-width: 295px;
+$sidebar-collapsed-width: 76px;
+
+$topbar-height: 80px;
+
+// =========================================================
+// HOST
+// =========================================================
+
+:host {
+  display: block;
+
+  width: 100%;
+
+  min-height: 100vh;
+
+  font-family: "Inter", "Segoe UI", Arial, sans-serif;
+
+  color: $text-dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+// =========================================================
+// MAIN LAYOUT
+// =========================================================
+
+:host {
+  display: block;
+  width: 100%;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+.dash-layout {
+  position: relative;
+
+  width: 100%;
+  max-width: 100%;
+
+  min-height: 100vh;
+
+  display: flex;
+
+  background: $background;
+
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+// =========================================================
+// MOBILE OVERLAY
+// Hidden unless the mobile drawer is open (mobile viewports
+// only): an ungated veil here dimmed every government page
+// right after a refresh until the first click closed it.
+// =========================================================
+
+.dash-overlay {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .dash-layout--mobile-open .dash-overlay {
+    position: fixed;
+
+    inset: 0;
+
+    display: block;
+
+    width: 100%;
+
+    height: 100%;
+
+    padding: 0;
+
+    border: 0;
+
+    background: rgba(3, 14, 33, 0.45);
+
+    cursor: pointer;
+
+    z-index: 1100;
+  }
+}
+
+// =========================================================
+// SIDEBAR
+// =========================================================
+
+.dash-sidebar {
+  position: fixed;
+  top: 80px;
+  left: 0;
+  bottom: 0;
+  width: 295px;
+  display: flex;
+  flex-direction: column;
+  color: #ffffff;
+  background-color: #082f68;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(3, 31, 72, 0.94) 0%,
+      rgba(4, 43, 88, 0.89) 48%,
+      rgba(2, 22, 51, 0.84) 100%
+    ),
+    url(/images/flag.png);
+  background-position:
+    center,
+    center bottom;
+  background-size: cover, cover;
+  background-repeat: no-repeat, no-repeat;
+  box-shadow: 2px 0 12px rgba(0, 0, 0, 0.18);
+  z-index: 1200;
+  overflow: hidden;
+  filter: none;
+  backdrop-filter: none;
+  transition:
+    width 0.25s ease,
+    transform 0.25s ease;
+}
+
+// Dark navy veil above the flag artwork so menu text and icons
+// stay crisp and readable. Sidebar content sits above this layer.
+.dash-sidebar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(3, 20, 45, 0.55) 0%,
+    rgba(3, 20, 45, 0.45) 55%,
+    rgba(3, 25, 60, 0.55) 100%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.dash-sidebar > * {
+  position: relative;
+  z-index: 2;
+}
+
+// =========================================================
+// SIDEBAR SCROLLBAR
+// =========================================================
+
+.dash-sidebar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.dash-sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dash-sidebar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+
+  border-radius: 10px;
+}
+
+// =========================================================
+// COLLAPSED SIDEBAR
+// =========================================================
+
+.dash-layout--sidebar-collapsed .dash-sidebar {
+  width: $sidebar-collapsed-width;
+}
+
+.dash-layout--sidebar-collapsed .dash-sidebar .dash-nav__label {
+  display: none;
+}
+
+.dash-layout--sidebar-collapsed .dash-sidebar .dash-nav__chevron {
+  display: none;
+}
+
+.dash-layout--sidebar-collapsed .dash-sidebar .dash-nav__submenu {
+  display: none;
+}
+
+// COLLAPSED RAIL TOOLTIPS (icon-only state): read each item's title
+// label; positioned right of the rail, above page content.
+// Hover-capable pointers only so touch navigation is unaffected;
+// keyboard focus shows them too.
+
+@media (hover: hover) {
+  .dash-layout--sidebar-collapsed .dash-nav__item {
+    position: relative;
+  }
+
+  .dash-layout--sidebar-collapsed .dash-nav__item[title]:hover::after,
+  .dash-layout--sidebar-collapsed .dash-nav__item[title]:focus-visible::after {
+    content: attr(title);
+    position: absolute;
+    left: calc(100% + 12px);
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1300;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: $primary-navy;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    box-shadow: 0 6px 18px rgba(8, 32, 70, 0.35);
+    opacity: 0;
+    animation: dash-nav-tip-in 0.15s ease forwards;
+    pointer-events: none;
+  }
+}
+
+@keyframes dash-nav-tip-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+// Let rail tooltips escape instead of clipping (tablet/desktop heights
+// fit the icon column, so no scroll container is lost). The mobile
+// drawer keeps its scrolling behavior.
+
+@media (min-width: 768px) {
+  .dash-layout--sidebar-collapsed .dash-sidebar,
+  .dash-layout--sidebar-collapsed .dash-nav {
+    overflow: visible;
+  }
+}
+
+// =========================================================
+// NAVIGATION
+// =========================================================
+
+.dash-nav {
+  width: 100%;
+
+  flex: 1 1 auto;
+
+  min-height: 0;
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 4px;
+
+  padding: 43px 16px 12px;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+
+.dash-nav::-webkit-scrollbar {
+  width: 6px;
+}
+
+.dash-nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dash-nav::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.25);
+
+  border-radius: 10px;
+}
+
+.dash-nav::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.dash-nav__item {
+  width: 100%;
+
+  min-height: 41px;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 13px;
+
+  padding: 9px 14px;
+
+  border: 1px solid transparent;
+
+  border-radius: 9px;
+
+  color: rgba(255, 255, 255, 0.94);
+
+  background: transparent;
+
+  text-decoration: none;
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.dash-nav__item:hover {
+  background: rgba(255, 255, 255, 0.09);
+
+  color: $white;
+}
+
+.dash-nav__item--active {
+  color: $white !important;
+
+  background: #20589a;
+
+  border-color: transparent;
+  border-left: 4px solid #60a5fa;
+  border-radius: 8px;
+
+  font-weight: 600;
+
+  opacity: 1;
+  filter: none;
+  box-shadow: none;
+}
+
+.dash-nav__item--active .dash-nav__icon,
+.dash-nav__item--active .material-icons {
+  color: $white;
+}
+
+.dash-nav__icon {
+  width: 22px;
+
+  min-width: 22px;
+
+  flex-shrink: 0;
+
+  text-align: center;
+
+  font-size: 21px !important;
+}
+
+.dash-nav__label {
+  min-width: 0;
+
+  flex: 1;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+
+  white-space: nowrap;
+}
+
+// Chevron
+.dash-nav__chevron {
+  margin-left: auto;
+  opacity: 0.75;
+  font-size: 19px !important;
+  flex-shrink: 0;
+  padding: 2px 4px;
+  border-radius: 4px;
+  transition:
+    transform 0.22s ease,
+    opacity 0.2s ease,
+    background 0.18s ease;
+
+  &:hover {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.18);
+  }
+}
+
+.dash-nav__chevron--open {
+  transform: rotate(90deg);
+}
+
+// Toggle Buttons
+.dash-nav__toggle,
+.dash-nav__users-toggle {
+  appearance: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+}
+
+.dash-nav__toggle:hover,
+.dash-nav__users-toggle:hover {
+  color: $white;
+}
+
+.dash-nav__toggle:focus-visible,
+.dash-nav__users-toggle:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.7);
+  outline-offset: 2px;
+}
+
+// Submenu
+.dash-nav__submenu {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0 0 10px 40px;
+}
+
+.dash-nav__submenu-item {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.78);
+  background: transparent;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.dash-nav__submenu-item .material-icons {
+  width: 18px;
+  min-width: 18px;
+  font-size: 17px !important;
+  text-align: center;
+}
+
+.dash-nav__submenu-item:hover {
+  color: $white;
+  background: rgba(255, 255, 255, 0.08);
+  transform: translateX(2px);
+}
+
+.dash-nav__submenu-item--active {
+  color: $white !important;
+  background: #20589a;
+  border-color: transparent;
+  border-left: 4px solid #60a5fa;
+  border-radius: 8px;
+  font-weight: 600;
+  opacity: 1;
+  filter: none;
+  box-shadow: none;
+}
+
+.dash-nav__submenu-item--active .material-icons {
+  color: $white;
+}
+
+.dash-nav__submenu-item:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.7);
+  outline-offset: 2px;
+}
+
+// =========================================================
+// SIDEBAR FOOTER
+// =========================================================
+
+.dash-sidebar__footer {
+  flex-shrink: 0;
+
+  margin-top: auto;
+
+  padding: 12px 16px 18px;
+
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.dash-nav__logout {
+  appearance: none;
+
+  font-family: inherit;
+
+  text-align: left;
+
+  background: transparent;
+}
+
+// =========================================================
+// MAIN CONTAINER
+// =========================================================
+
+.dash-main-container {
+  width: calc(100% - #{$sidebar-width});
+  max-width: calc(100% - #{$sidebar-width});
+
+  min-width: 0;
+  flex: 1 1 0%;
+
+  min-height: 100vh;
+
+  margin-left: $sidebar-width;
+
+  display: flex;
+
+  flex-direction: column;
+
+  padding-top: $topbar-height;
+  box-sizing: border-box;
+
+  transition:
+    margin-left 0.25s ease,
+    width 0.25s ease,
+    max-width 0.25s ease;
+}
+
+.dash-layout--sidebar-collapsed .dash-main-container {
+  width: calc(100% - #{$sidebar-collapsed-width});
+  max-width: calc(100% - #{$sidebar-collapsed-width});
+
+  margin-left: $sidebar-collapsed-width;
+}
+
+// =========================================================
+// MAIN
+// =========================================================
+
+.dash-main {
+  width: 100%;
+
+  min-width: 0;
+
+  flex: 1;
+}
+
+// =========================================================
+// MOBILE
+// =========================================================
+
+@media (max-width: 767px) {
+  // -------------------------------------------------------
+  // SIDEBAR MOBILE
+  // -------------------------------------------------------
+
+  .dash-sidebar {
+    top: 64px;
+
+    width: 295px;
+
+    transform: translateX(-100%);
+
+    box-shadow: 5px 0 20px rgba(0, 0, 0, 0.2);
+  }
+
+  .dash-layout--mobile-open .dash-sidebar {
+    transform: translateX(0);
+  }
+
+  .dash-layout--sidebar-collapsed .dash-sidebar {
+    width: 295px;
+  }
+
+  .dash-layout--sidebar-collapsed .dash-sidebar .dash-nav__label {
+    display: block;
+  }
+
+  .dash-layout--sidebar-collapsed .dash-sidebar .dash-nav__chevron {
+    display: block;
+  }
+
+  // -------------------------------------------------------
+  // MAIN
+  // -------------------------------------------------------
+
+  .dash-main-container {
+    width: 100%;
+    max-width: 100%;
+
+    margin-left: 0;
+
+    padding-top: 64px;
+    box-sizing: border-box;
+  }
+
+  .dash-layout--sidebar-collapsed .dash-main-container {
+    width: 100%;
+    max-width: 100%;
+
+    margin-left: 0;
+  }
+}
+
+// =========================================================
+// SMALL MOBILE
+// =========================================================
+
+@media (max-width: 480px) {
+  .dash-sidebar {
+    top: 62px;
+  }
+
+  .dash-main-container {
+    padding-top: 62px;
+  }
+}
+
+// =========================================================
+// VERY SMALL
+// =========================================================
+
+@media (max-width: 320px) {
+  .dash-sidebar {
+    width: 250px;
+  }
+}
+
+// =========================================================
+// REDUCED MOTION
+// =========================================================
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+
+    animation-iteration-count: 1 !important;
+
+    transition-duration: 0.01ms !important;
+  }
+}

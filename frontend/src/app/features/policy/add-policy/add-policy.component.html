@@ -1,0 +1,1413 @@
+<div class="policy-create">
+    <!-- =========================================================
+       BREADCRUMB & HEADER
+       ========================================================= -->
+    <app-breadcrumb [items]="breadcrumbItems"></app-breadcrumb>
+
+    <div class="policy-create__header">
+        <div class="policy-create__header-left">
+
+            <div class="policy-create__title-row">
+
+                <div class="policy-create__title-box">
+                    <h1 class="policy-create__title">{{ isEditMode ? 'Edit Policy' : 'Add New Policy' }}</h1>
+                    <p class="policy-create__subtitle">
+                        @if (currentStep === 1) {
+                        Enter the basic details of the government policy to be {{ isAdmin ? 'published.' : 'reviewed and
+                        approved.' }}
+                        } @else if (currentStep === 2) {
+                        Enter classification, sector and timeline details for the policy.
+                        } @else if (currentStep === 3) {
+                        Define the target groups, sector scope and eligibility conditions.
+                        } @else if (currentStep === 4) {
+                        Provide official document links and implementation/source details.
+                        } @else if (currentStep === 5) {
+                        Review all policy details before {{ isAdmin ? 'Submit.' : 'submitting for approval.' }}
+                        }
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="policy-create__header-right">
+            <button type="button" class="policy-create__btn-draft"
+                [disabled]="isReadOnly || isSaving || isSubmitting || isApproving || modalType !== null"
+                (click)="openSaveDraftConfirm()">
+                <span class="material-icons">save</span>
+                <span>Save as Draft</span>
+            </button>
+        </div>
+    </div>
+
+
+
+    <!-- ERROR ALERT BANNER -->
+    @if (errorMessage) {
+    <div class="policy-alert policy-alert--danger" role="alert">
+        <span class="material-icons">error_outline</span>
+        <div class="policy-alert__content">
+            <p>{{ errorMessage }}</p>
+        </div>
+        <button type="button" class="policy-alert__close" (click)="errorMessage = null" aria-label="Dismiss error">
+            <span class="material-icons">close</span>
+        </button>
+    </div>
+    }
+
+    <!-- REJECTED BANNER -->
+    @if (isEditMode && currentPolicyStatus === 'REJECTED') {
+    <div class="policy-alert policy-alert--rejected" role="alert">
+        <span class="material-icons">warning</span>
+        <div class="policy-alert__content">
+            <strong>Policy Revision Required (Rejected)</strong>
+            <p *ngIf="rejectionReason"><strong>Rejection Reason:</strong> {{ rejectionReason }}</p>
+            <span class="policy-alert__hint">Make updates as necessary. When submitted, the rejection reason will be
+                cleared and the policy will be sent for approval.</span>
+        </div>
+    </div>
+    }
+
+    <!-- READ-ONLY BANNER -->
+    @if (isEditMode && isReadOnly) {
+    <div class="policy-alert policy-alert--warning" role="alert">
+        <span class="material-icons">lock</span>
+        <div class="policy-alert__content">
+            <strong>Read-Only Policy</strong>
+            <p>This policy is currently in status <strong>{{ currentPolicyStatus }}</strong> and cannot be edited.</p>
+        </div>
+    </div>
+    }
+
+    <!-- =========================================================
+       5-STEP STEPPER
+       ========================================================= -->
+    <div class="policy-stepper" aria-label="Progress">
+        <div class="policy-stepper__track">
+            <!-- Animated progress fill (width follows the active step) -->
+            <div class="policy-stepper__progress" [style.width.%]="stepperProgress" aria-hidden="true"></div>
+            <!-- STEP 1 -->
+            <div class="policy-stepper__step" [class.policy-stepper__step--active]="currentStep === 1"
+                [class.policy-stepper__step--completed]="completedSteps.has(1)" (click)="goToStep(1)">
+                <div class="policy-stepper__circle">
+                    @if (completedSteps.has(1) && currentStep !== 1) {
+                    <span class="material-icons">check</span>
+                    } @else {
+                    <span>1</span>
+                    }
+                </div>
+                <span class="policy-stepper__label">Basic Information</span>
+            </div>
+
+            <!-- STEP 2 -->
+            <div class="policy-stepper__step" [class.policy-stepper__step--active]="currentStep === 2"
+                [class.policy-stepper__step--completed]="completedSteps.has(2)" (click)="goToStep(2)">
+                <div class="policy-stepper__circle">
+                    @if (completedSteps.has(2) && currentStep !== 2) {
+                    <span class="material-icons">check</span>
+                    } @else {
+                    <span>2</span>
+                    }
+                </div>
+                <span class="policy-stepper__label">Classification &amp; Timeline</span>
+            </div>
+
+            <!-- STEP 3 -->
+            <div class="policy-stepper__step" [class.policy-stepper__step--active]="currentStep === 3"
+                [class.policy-stepper__step--completed]="completedSteps.has(3)" (click)="goToStep(3)">
+                <div class="policy-stepper__circle">
+                    @if (completedSteps.has(3) && currentStep !== 3) {
+                    <span class="material-icons">check</span>
+                    } @else {
+                    <span>3</span>
+                    }
+                </div>
+                <span class="policy-stepper__label">Eligibility &amp; Scope</span>
+            </div>
+
+            <!-- STEP 4 -->
+            <div class="policy-stepper__step" [class.policy-stepper__step--active]="currentStep === 4"
+                [class.policy-stepper__step--completed]="completedSteps.has(4)" (click)="goToStep(4)">
+                <div class="policy-stepper__circle">
+                    @if (completedSteps.has(4) && currentStep !== 4) {
+                    <span class="material-icons">check</span>
+                    } @else {
+                    <span>4</span>
+                    }
+                </div>
+                <span class="policy-stepper__label">Documents &amp; Links</span>
+            </div>
+
+            <!-- STEP 5 -->
+            <div class="policy-stepper__step" [class.policy-stepper__step--active]="currentStep === 5"
+                [class.policy-stepper__step--completed]="completedSteps.has(5)" (click)="goToStep(5)">
+                <div class="policy-stepper__circle">
+                    @if (completedSteps.has(5) && currentStep !== 5) {
+                    <span class="material-icons">check</span>
+                    } @else {
+                    <span>5</span>
+                    }
+                </div>
+                <span class="policy-stepper__label">Review &amp; Submit</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- FORM CONTAINER -->
+    <form [formGroup]="policyForm" (ngSubmit)="onSubmit()" novalidate
+        [class.step-anim-forward]="stepTransition === 'forward'" [class.step-anim-back]="stepTransition === 'back'">
+        <!-- =========================================================
+         STEP 1: BASIC INFORMATION
+         ========================================================= -->
+        @if (currentStep === 1) {
+        <div class="policy-layout">
+            <!-- Main Form Card -->
+            <div class="policy-card policy-layout__main">
+                <div class="policy-card__header">
+                    <div class="policy-card__icon-badge">
+                        <span class="material-icons">policy</span>
+                    </div>
+                    <div>
+                        <h2 class="policy-card__title">Basic Information</h2>
+                        <p class="policy-card__subtitle">
+                            Provide the core details and official title of the policy.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="policy-form-grid">
+                    <!-- POLICY TITLE -->
+                    <div class="form-group form-group--full">
+                        <label class="form-label" for="policy-title">
+                            Policy Title <span class="required">*</span>
+                        </label>
+                        <div class="input-with-icon">
+                            <span class="material-icons input-icon">description</span>
+                            <input id="policy-title" type="text" class="form-control" formControlName="title"
+                                placeholder="Enter official policy title (e.g. National Education Policy)"
+                                maxlength="300" [class.is-invalid]="
+                    stepSubmitted[1] && policyForm.get('title')?.invalid
+                  " />
+                        </div>
+                        <div class="form-helper-row">
+                            <span class="form-helper">Provide the officially notified title of the policy.</span>
+                            <span class="char-counter">
+                                {{ policyForm.get('title')?.value?.length || 0 }}/300 characters
+                            </span>
+                        </div>
+                        @if (stepSubmitted[1] && policyForm.get('title')?.invalid) {
+                        <span class="form-error">Policy title is required.</span>
+                        }
+                    </div>
+
+                    <!-- CATEGORY -->
+                    <div class="form-group form-group--full">
+                        <label class="form-label" for="policy-category">
+                            Category <span class="required">*</span>
+                        </label>
+                        <app-searchable-select id="policy-category" formControlName="category" [options]="categories"
+                            placeholder="Select category" searchPlaceholder="Search or select category..."
+                            icon="grid_view" [allowCustom]="true"
+                            [isInvalid]="!!(stepSubmitted[1] && policyForm.get('category')?.invalid)">
+                        </app-searchable-select>
+                        <p class="form-helper">Choose the primary category that best fits this policy.</p>
+                        @if (stepSubmitted[1] && policyForm.get('category')?.invalid) {
+                        <span class="form-error">Category is required.</span>
+                        }
+                    </div>
+
+                    <!-- DESCRIPTION -->
+                    <div class="form-group form-group--full">
+                        <label class="form-label" for="policy-desc">
+                            Policy Description <span class="required">*</span>
+                        </label>
+                        <div class="textarea-container">
+                            <span class="material-icons textarea-icon">subject</span>
+                            <textarea id="policy-desc" class="form-control form-textarea" rows="4"
+                                formControlName="description"
+                                placeholder="Enter a comprehensive description of the policy, its objectives, scope and key provisions..."
+                                maxlength="1000" [class.is-invalid]="
+                    stepSubmitted[1] && policyForm.get('description')?.invalid
+                  "></textarea>
+                        </div>
+                        <div class="form-helper-row">
+                            <span class="form-helper">
+                                Explain the problem addressed, objectives, and long-term societal goals.
+                            </span>
+                            <span class="char-counter">
+                                {{ policyForm.get('description')?.value?.length || 0 }}/1000 characters
+                            </span>
+                        </div>
+                        @if (stepSubmitted[1] && policyForm.get('description')?.invalid) {
+                        <span class="form-error">Policy description is required.</span>
+                        }
+                    </div>
+
+                    <!-- BENEFITS -->
+                    <div class="form-group form-group--full">
+                        <label class="form-label">
+                            Policy Benefits <span class="required">*</span>
+                            <span class="material-icons info-icon-inline"
+                                title="Key benefits and societal outcomes">info_outline</span>
+                        </label>
+
+                        <div formArrayName="benefits" class="dynamic-list">
+                            @for (benefitCtrl of benefits.controls; track $index; let i = $index) {
+                            <div class="dynamic-row">
+                                <input type="text" class="form-control" [formControlName]="i"
+                                    [placeholder]="i === 0 ? 'Enter a key benefit of this policy' : 'Enter another benefit'" />
+                                <button type="button" class="btn-icon-danger" (click)="removeBenefit(i)"
+                                    aria-label="Remove benefit">
+                                    <span class="material-icons">delete_outline</span>
+                                </button>
+                            </div>
+                            }
+
+                            <button type="button" class="btn-dashed-add" (click)="addBenefit()">
+                                <span class="material-icons">add</span>
+                                <span>Add Benefit</span>
+                            </button>
+                        </div>
+                        @if (stepSubmitted[1] && !hasAtLeastOneBenefit()) {
+                        <span class="form-error">At least one policy benefit is required.</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+        }
+
+        <!-- =========================================================
+         STEP 2: CLASSIFICATION & TIMELINE
+         ========================================================= -->
+        @if (currentStep === 2) {
+        <div class="policy-layout policy-layout--single">
+            <div class="policy-card">
+                <div class="policy-card__header">
+                    <div class="policy-card__icon-badge">
+                        <span class="material-icons">account_balance</span>
+                    </div>
+                    <div>
+                        <h2 class="policy-card__title">Classification &amp; Timeline</h2>
+                        <p class="policy-card__subtitle">
+                            Specify the responsible government ministry, department, sector, and official dates.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="policy-form-grid">
+                    <!-- MINISTRY -->
+                    <div class="form-group">
+                        <label class="form-label" for="policy-ministry">Ministry <span class="required">*</span></label>
+                        <app-searchable-select id="policy-ministry" formControlName="ministry" [options]="ministries"
+                            placeholder="Select ministry" searchPlaceholder="Search or select ministry..."
+                            icon="account_balance" [allowCustom]="true" (selectionChange)="onMinistryChange($event)"
+                            [isInvalid]="!!(stepSubmitted[2] && policyForm.get('ministry')?.invalid)">
+                        </app-searchable-select>
+                        <p class="form-helper">Select the concerned government ministry.</p>
+                        @if (stepSubmitted[2] && policyForm.get('ministry')?.invalid) {
+                        <span class="form-error">Ministry is required.</span>
+                        }
+                    </div>
+
+                    <!-- DEPARTMENT -->
+                    <div class="form-group">
+                        <label class="form-label" for="policy-department">Department <span
+                                class="required">*</span></label>
+                        <app-searchable-select id="policy-department" formControlName="department"
+                            [options]="departmentOptions"
+                            [placeholder]="policyForm.get('ministry')?.value ? 'Select department' : 'Select ministry first'"
+                            searchPlaceholder="Search or select department..." icon="apartment" [allowCustom]="true"
+                            [disabled]="!policyForm.get('ministry')?.value"
+                            [isInvalid]="!!(stepSubmitted[2] && policyForm.get('department')?.invalid)">
+                        </app-searchable-select>
+                        <p class="form-helper">Select the nodal department managing this policy.</p>
+                        @if (stepSubmitted[2] && policyForm.get('department')?.invalid) {
+                        <span class="form-error">Department is required.</span>
+                        }
+                    </div>
+
+                    <!-- STATE / REGION -->
+                    <div class="form-group">
+                        <label class="form-label" for="policy-state">State / Geographic Scope <span
+                                class="required">*</span></label>
+                        <app-searchable-select id="policy-state" formControlName="state" [options]="states"
+                            placeholder="Select state / region" searchPlaceholder="Search or select state..."
+                            icon="location_on" [allowCustom]="true"
+                            [isInvalid]="!!(stepSubmitted[2] && policyForm.get('state')?.invalid)">
+                        </app-searchable-select>
+                        <p class="form-helper">Applicable state or region (or All India).</p>
+                        @if (stepSubmitted[2] && policyForm.get('state')?.invalid) {
+                        <span class="form-error">State / Geographic Scope is required.</span>
+                        }
+                    </div>
+
+                    <!-- SECTOR -->
+                    <div class="form-group">
+                        <label class="form-label" for="policy-sector">Sector <span class="required">*</span></label>
+                        <app-searchable-select id="policy-sector" formControlName="sector" [options]="sectors"
+                            placeholder="Select sector" searchPlaceholder="Search or select sector..."
+                            icon="business_center" [allowCustom]="true"
+                            [isInvalid]="!!(stepSubmitted[2] && policyForm.get('sector')?.invalid)">
+                        </app-searchable-select>
+                        <p class="form-helper">Economic or administrative sector category.</p>
+                        @if (stepSubmitted[2] && policyForm.get('sector')?.invalid) {
+                        <span class="form-error">Sector is required.</span>
+                        }
+                    </div>
+
+                    <!-- PUBLICATION DATE -->
+                    <div class="form-group">
+                        <label class="form-label" for="pub-date">Publication Date</label>
+                        <div class="input-with-icon">
+                            <span class="material-icons input-icon">calendar_today</span>
+                            <input id="pub-date" type="date" class="form-control" formControlName="publicationDate" />
+                        </div>
+                        <p class="form-helper">Date when the policy was officially published or gazetted.</p>
+                    </div>
+
+                    <!-- EFFECTIVE DATE -->
+                    <div class="form-group">
+                        <label class="form-label" for="eff-date">Effective Date</label>
+                        <div class="input-with-icon">
+                            <span class="material-icons input-icon">event_available</span>
+                            <input id="eff-date" type="date" class="form-control" formControlName="effectiveDate" />
+                        </div>
+                        <p class="form-helper">Date from which the policy provisions officially take effect.</p>
+                    </div>
+
+                    <!-- KEY OBJECTIVES / HIGHLIGHTS -->
+                    <div class="form-group form-group--full">
+                        <label class="form-label">Key Objectives &amp; Highlights</label>
+                        <div formArrayName="keyHighlights" class="dynamic-list">
+                            @for (hlCtrl of keyHighlights.controls; track $index; let i = $index) {
+                            <div class="dynamic-row">
+                                <input type="text" class="form-control" [formControlName]="i"
+                                    placeholder="Enter a key objective or pillar of the policy" />
+                                <button type="button" class="btn-icon-danger" (click)="removeHighlight(i)"
+                                    aria-label="Remove highlight">
+                                    <span class="material-icons">delete_outline</span>
+                                </button>
+                            </div>
+                            }
+
+                            <button type="button" class="btn-dashed-add" (click)="addHighlight()">
+                                <span class="material-icons">add</span>
+                                <span>Add Objective / Highlight</span>
+                            </button>
+                        </div>
+                        <p class="form-helper">
+                            Add key milestones or fundamental goals of this policy reform.
+                        </p>
+                    </div>
+
+                    <!-- ADDITIONAL INFORMATION -->
+                    <div class="form-group form-group--full">
+                        <label class="form-label" for="policy-add-info">
+                            Additional Information <span class="optional">(Optional)</span>
+                        </label>
+                        <div class="textarea-container">
+                            <span class="material-icons textarea-icon">description</span>
+                            <textarea id="policy-add-info" class="form-control form-textarea" rows="3"
+                                formControlName="additionalInfo"
+                                placeholder="Any other relevant details, special provisions, or implementation committee details..."
+                                maxlength="1000"></textarea>
+                        </div>
+                        <div class="form-helper-row">
+                            <span class="form-helper">
+                                Include additional background context or committee recommendations.
+                            </span>
+                            <span class="char-counter">
+                                {{ policyForm.get('additionalInfo')?.value?.length || 0 }}/1000 characters
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- IMPORTANT NOTES / DISCLAIMERS -->
+                    <div class="form-group form-group--full">
+                        <label class="form-label" for="policy-imp-notes">
+                            Important Notes / Regulatory Disclaimers <span class="optional">(Optional)</span>
+                        </label>
+                        <div class="textarea-container">
+                            <span class="material-icons textarea-icon">info_outline</span>
+                            <textarea id="policy-imp-notes" class="form-control form-textarea" rows="3"
+                                formControlName="importantNotes"
+                                placeholder="Enter regulatory references, amendment notes, or disclaimers..."
+                                maxlength="1000"></textarea>
+                        </div>
+                        <div class="form-helper-row">
+                            <span class="form-helper">
+                                Add any legislative citations, gazette notification numbers, or special notes.
+                            </span>
+                            <span class="char-counter">
+                                {{ policyForm.get('importantNotes')?.value?.length || 0 }}/1000 characters
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        }
+
+        <!-- =========================================================
+         STEP 3: ELIGIBILITY & SCOPE
+         ========================================================= -->
+        @if (currentStep === 3) {
+        <div class="policy-layout policy-layout--single">
+            <div class="policy-card">
+                <div class="policy-card__header policy-card__header--split">
+                    <div class="policy-card__header-main">
+                        <div class="policy-card__icon-badge">
+                            <span class="material-icons">diversity_3</span>
+                        </div>
+                        <div>
+                            <h2 class="policy-card__title">Eligibility &amp; Scope</h2>
+                            <p class="policy-card__subtitle">
+                                Define the target groups, sector scope and eligibility conditions according to the
+                                policy schema.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="criteria-list">
+                    <!-- TARGET BENEFICIARIES -->
+                    <div class="criteria-row">
+                        <div class="criteria-row__label">
+                            <span class="material-icons criteria-row__icon">groups</span>
+                            <span>Target Beneficiaries <span class="required">*</span></span>
+                        </div>
+                        <div class="criteria-row__inputs">
+                            <div formArrayName="targetBeneficiaries" class="dynamic-list">
+                                @for (beneficiaryCtrl of beneficiaryControls.controls; track $index; let i = $index) {
+                                <div class="dynamic-row">
+                                    <input type="text" class="form-control" [formControlName]="i"
+                                        [placeholder]="i === 0 ? 'Enter a beneficiary' : 'Enter another beneficiary'"
+                                        maxlength="500" [attr.aria-label]="'Beneficiary ' + (i + 1)" />
+                                    <button type="button" class="btn-icon-danger" (click)="removeBeneficiary(i)"
+                                        [attr.aria-label]="'Remove beneficiary ' + (i + 1)">
+                                        <span class="material-icons">delete_outline</span>
+                                    </button>
+                                </div>
+                                }
+                                <button type="button" class="btn-dashed-add" (click)="addBeneficiaryRow()">
+                                    <span class="material-icons">add</span>
+                                    <span>Add Beneficiary</span>
+                                </button>
+                            </div>
+                            <div class="form-helper-row">
+                                <span class="form-helper">
+                                    Mention the primary demographic, institutional, or societal groups impacted by this
+                                    policy.
+                                </span>
+                            </div>
+                            @if (stepSubmitted[3] && policyForm.get('targetBeneficiaries')?.invalid) {
+                            <span class="form-error">At least one target beneficiary is required.</span>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- AGE CRITERIA -->
+                    <div class="criteria-row">
+                        <div class="criteria-row__label">
+                            <span class="material-icons criteria-row__icon">calendar_today</span>
+                            <span>Age Criteria <span class="optional">(Optional)</span></span>
+                        </div>
+                        <div class="criteria-row__inputs criteria-row__inputs--dual">
+                            <div class="sub-input-group">
+                                <label class="sub-label" for="policy-min-age">Minimum Age (years)</label>
+                                <div class="input-with-icon">
+                                    <span class="material-icons input-icon">calendar_today</span>
+                                    <input id="policy-min-age" type="number" class="form-control"
+                                        formControlName="minAge" placeholder="e.g. 18" />
+                                </div>
+                                <span class="form-helper">Leave blank if open to all age groups.</span>
+                            </div>
+
+                            <div class="sub-input-group">
+                                <label class="sub-label" for="policy-max-age">Maximum Age (years)</label>
+                                <div class="input-with-icon">
+                                    <span class="material-icons input-icon">calendar_today</span>
+                                    <input id="policy-max-age" type="number" class="form-control"
+                                        formControlName="maxAge" placeholder="e.g. 60" />
+                                </div>
+                                <span class="form-helper">Leave blank if no upper limit.</span>
+                            </div>
+                        </div>
+                        @if (stepSubmitted[3] && (policyForm.get('minAge')?.invalid ||
+                        policyForm.get('maxAge')?.invalid)) {
+                        <span class="form-error">Enter valid whole-number ages (0 or above).</span>
+                        }
+                        @if (stepSubmitted[3] && policyForm.hasError('ageRange')) {
+                        <span class="form-error">Minimum age must not exceed maximum age.</span>
+                        }
+                    </div>
+
+                    <!-- GENDER -->
+                    <div class="criteria-row">
+                        <div class="criteria-row__label">
+                            <span class="material-icons criteria-row__icon">wc</span>
+                            <span>Gender <span class="optional">(Optional)</span></span>
+                        </div>
+                        <div class="criteria-row__inputs">
+                            <div class="radio-group">
+                                <label class="radio-label">
+                                    <input type="radio" formControlName="gender" value="All" />
+                                    <span>All</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" formControlName="gender" value="Male Only" />
+                                    <span>Male Only</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" formControlName="gender" value="Female Only" />
+                                    <span>Female Only</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" formControlName="gender" value="Other" />
+                                    <span>Other</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ANNUAL INCOME LIMIT -->
+                    <div class="criteria-row">
+                        <div class="criteria-row__label">
+                            <span class="material-icons criteria-row__icon">currency_rupee</span>
+                            <span>Income Ceiling <span class="optional">(Optional)</span></span>
+                        </div>
+                        <div class="criteria-row__inputs">
+                            <label class="sub-label" for="policy-income">Maximum Annual Income (₹)</label>
+                            <div class="input-with-icon">
+                                <span class="material-icons input-icon">currency_rupee</span>
+                                <input id="policy-income" type="number" class="form-control"
+                                    formControlName="annualIncome" placeholder="e.g. 800000" />
+                            </div>
+                            <span class="form-helper">Income ceiling for policy eligibility (if applicable).</span>
+                            @if (stepSubmitted[3] && policyForm.get('annualIncome')?.invalid) {
+                            <span class="form-error">Enter a valid non-negative income amount.</span>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- EDUCATION / INSTITUTIONAL QUALIFICATION -->
+                    <div class="criteria-row">
+                        <div class="criteria-row__label">
+                            <span class="material-icons criteria-row__icon">school</span>
+                            <span>Qualification / Scope <span class="optional">(Optional)</span></span>
+                        </div>
+                        <div class="criteria-row__inputs">
+                            <div class="input-with-icon select-wrapper">
+                                <app-searchable-select formControlName="education" icon="school"
+                                    placeholder="Select minimum qualification or institution level" [searchable]="false"
+                                    [options]="educationOptions" />
+                            </div>
+                            <span class="form-helper">Applicable academic or institutional level.</span>
+                        </div>
+                    </div>
+
+                    <!-- STATE / REGION ELIGIBILITY -->
+                    <div class="criteria-row">
+                        <div class="criteria-row__label">
+                            <span class="material-icons criteria-row__icon">location_on</span>
+                            <span>Applicable Region <span class="optional">(Optional)</span></span>
+                        </div>
+                        <div class="criteria-row__inputs">
+                            <div class="input-with-icon select-wrapper">
+                                <app-searchable-select formControlName="eligibilityState" icon="location_on"
+                                    placeholder="Select applicable state(s) or region(s)" [searchable]="true"
+                                    searchPlaceholder="Search states..." [options]="states" />
+                            </div>
+                            <span class="form-helper">Geographical applicability of policy benefits.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Additional Eligibility Conditions Box (Green) -->
+                <div class="additional-criteria-box">
+                    <div class="additional-criteria-box__info">
+                        <span class="material-icons additional-criteria-box__icon">rule</span>
+                        <div>
+                            <h4 class="additional-criteria-box__title">
+                                Additional Conditions <span class="optional">(Optional)</span>
+                            </h4>
+                            <p class="additional-criteria-box__sub">
+                                Add specific regulatory, operational or institutional conditions as
+                                condition–value pairs.
+                            </p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-outline-criteria" (click)="addEligibilityCondition()">
+                        <span class="material-icons">add</span>
+                        <span>Add Condition</span>
+                    </button>
+                </div>
+
+                <!-- Conditions Editor -->
+                <div class="additional-criteria-list">
+                    @for (block of conditionBlocks; track $index; let bi = $index) {
+                    <div class="condition-block">
+                        <div class="condition-block__row">
+                            <div class="condition-block__field">
+                                <label class="sub-label" [for]="'policy-cond-key-' + bi">Keyword /
+                                    Condition</label>
+                                <input type="text" class="form-control" [id]="'policy-cond-key-' + bi"
+                                    [(ngModel)]="block.keyword" [ngModelOptions]="{ standalone: true }" maxlength="120"
+                                    placeholder="Enter a keyword" [attr.aria-label]="'Condition keyword ' + (bi + 1)" />
+                            </div>
+                            <button type="button" class="btn-icon-danger" (click)="removeEligibilityCondition(bi)"
+                                [attr.aria-label]="'Remove condition ' + (bi + 1)">
+                                <span class="material-icons">delete_outline</span>
+                            </button>
+                        </div>
+                        @if (block.keyword && isConditionKeyDuplicate(block)) {
+                        <span class="form-error">This keyword is already used. Keywords must be unique.</span>
+                        }
+                        <div class="condition-block__values-label">Values</div>
+                        @for (v of block.values; track $index; let vi = $index) {
+                        <div class="dynamic-row kv-row">
+                            <input type="text" class="form-control kv-value" [(ngModel)]="block.values[vi]"
+                                [ngModelOptions]="{ standalone: true }" maxlength="500" placeholder="Enter a value"
+                                [attr.aria-label]="'Value ' + (vi + 1) + ' for condition ' + (bi + 1)" />
+                            <button type="button" class="btn-icon-danger" (click)="removeConditionValue(bi, vi)"
+                                [attr.aria-label]="'Remove value ' + (vi + 1) + ' from condition ' + (bi + 1)">
+                                <span class="material-icons">delete_outline</span>
+                            </button>
+                        </div>
+                        }
+                        <button type="button" class="btn-dashed-add btn-dashed-add--small"
+                            (click)="addConditionValue(bi)">
+                            <span class="material-icons">add</span>
+                            <span>Add Value</span>
+                        </button>
+                    </div>
+                    }
+                    @if (conditionBlocks.length === 0) {
+                    <p class="form-helper">No additional conditions added. Use Add Condition to add extra criteria.</p>
+                    }
+                    @if (stepSubmitted[3] && hasDuplicateConditionKeys()) {
+                    <span class="form-error">Each condition keyword must be unique. Remove or rename duplicates to
+                        continue.</span>
+                    }
+                </div>
+            </div>
+        </div>
+        }
+
+        <!-- =========================================================
+         STEP 4: DOCUMENTS & LINKS
+         ========================================================= -->
+        @if (currentStep === 4) {
+        <div class="policy-layout policy-layout--single">
+            <div class="policy-card">
+                <div class="policy-card__header scheme-card__header--split">
+                    <div class="policy-card__header-main">
+                        <div class="policy-card__icon-badge">
+                            <span class="material-icons">link</span>
+                        </div>
+                        <div>
+                            <h2 class="policy-card__title">Documents &amp; Links</h2>
+                            <p class="policy-card__subtitle">
+                                Provide official policy gazette links, document PDFs, and implementation details.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="policy-form-grid">
+                    <!-- POLICY DOCUMENT URL -->
+                    <div class="form-group form-group--full">
+                        <div class="form-label-with-icon">
+                            <span class="material-icons field-icon">picture_as_pdf</span>
+                            <label class="form-label" for="policy-doc-url">Policy Document URL (PDF)</label>
+                        </div>
+                        <div class="input-with-icon">
+                            <span class="material-icons input-icon">picture_as_pdf</span>
+                            <input id="policy-doc-url" type="url" class="form-control" formControlName="documentUrl"
+                                placeholder="https://example.gov.in/policies/official_policy_gazette.pdf" />
+                        </div>
+                        <p class="form-helper">Direct link to the official gazette or policy document PDF.</p>
+                    </div>
+
+                    <!-- UPLOAD POLICY DOCUMENT -->
+                    <div class="form-group form-group--full">
+                        <div class="form-label-with-icon">
+                            <span class="material-icons field-icon">cloud_upload</span>
+                            <label class="form-label" for="policy-doc-file">Upload Policy Document</label>
+                        </div>
+                        <div class="document-upload-dropzone" [class.drag-over]="isDocumentDragging"
+                            [class.disabled]="isReadOnly || documentUploading"
+                            (dragover)="onDocumentDragOver($event)" (dragleave)="onDocumentDragLeave($event)"
+                            (drop)="onDocumentDrop($event)" (click)="docFileInput.click()"
+                            (keydown.enter)="docFileInput.click()" (keydown.space)="docFileInput.click()"
+                            tabindex="0" role="button" aria-label="Upload policy document">
+                            <input #docFileInput id="policy-doc-file" type="file" accept=".pdf,application/pdf"
+                                class="document-upload-input" (change)="onDocumentFileSelected($event)"
+                                [disabled]="isReadOnly || documentUploading" aria-hidden="true" tabindex="-1" />
+                            <div class="document-upload-icon">
+                                <span class="material-icons">cloud_upload</span>
+                            </div>
+                            <p class="document-upload-text">Drag and drop your policy document here, or browse files.
+                            </p>
+                            <p class="form-helper">PDF only &middot; Max {{ policyDocumentMaxSizeMB }} MB. Stored
+                                securely; the external URL above is kept separately.</p>
+                            <button type="button" class="btn-outline-criteria"
+                                [disabled]="isReadOnly || documentUploading"
+                                (click)="$event.stopPropagation(); docFileInput.click()">
+                                <span class="material-icons">folder_open</span>
+                                <span>Browse Files</span>
+                            </button>
+                        </div>
+
+                        @if (documentUploading) {
+                        <div class="document-upload-progress" role="progressbar" aria-label="Upload progress"
+                            [attr.aria-valuenow]="documentProgress" aria-valuemin="0" aria-valuemax="100">
+                            <div class="document-upload-progress__track">
+                                <div class="document-upload-progress__fill" [style.width.%]="documentProgress"></div>
+                            </div>
+                            <span class="document-upload-progress__label">Uploading&hellip; {{ documentProgress
+                                }}%</span>
+                        </div>
+                        }
+
+                        @if (existingDocumentLoading) {
+                        <p class="form-helper">Loading uploaded document&hellip;</p>
+                        }
+
+                        @if (!documentUploading && existingDocument) {
+                        <div class="document-file-chip">
+                            <span class="material-icons document-file-chip__icon">picture_as_pdf</span>
+                            <div class="document-file-chip__meta">
+                                <span class="document-file-chip__name">{{ existingDocument.document_name }}</span>
+                                <span class="document-file-chip__sub">Uploaded file &middot; {{
+                                    formatFileSize(existingDocument.file_size) }}</span>
+                            </div>
+                            <div class="document-file-chip__actions">
+                                <button type="button" class="document-chip-btn" (click)="previewExistingDocument()"
+                                    title="Preview uploaded document">
+                                    <span class="material-icons">visibility</span>
+                                    <span>Preview</span>
+                                </button>
+                                <button type="button" class="document-chip-btn" (click)="downloadExistingDocument()"
+                                    [disabled]="isDownloadingDocument" title="Download uploaded document">
+                                    <span class="material-icons">download</span>
+                                    <span>Download</span>
+                                </button>
+                                @if (!isReadOnly) {
+                                <button type="button" class="document-chip-btn document-chip-btn--danger"
+                                    (click)="removeExistingDocument()" [disabled]="isRemovingDocument"
+                                    title="Remove uploaded document">
+                                    <span class="material-icons">{{ isRemovingDocument ? 'hourglass_empty' : 'delete_outline'
+                                        }}</span>
+                                    <span>{{ isRemovingDocument ? 'Removing…' : 'Remove' }}</span>
+                                </button>
+                                }
+                            </div>
+                        </div>
+                        <p class="form-helper">Select a new file above to replace the current upload. The existing file
+                            is kept until the replacement succeeds.</p>
+                        }
+
+                        @if (!documentUploading && !existingDocument && pendingDocumentFile) {
+                        <div class="document-file-chip">
+                            <span class="material-icons document-file-chip__icon">picture_as_pdf</span>
+                            <div class="document-file-chip__meta">
+                                <span class="document-file-chip__name">{{ pendingDocumentFile.name }}</span>
+                                <span class="document-file-chip__sub">Selected file &middot; {{
+                                    formatFileSize(pendingDocumentFile.size) }} &middot; uploads when the draft is
+                                    saved</span>
+                            </div>
+                            <div class="document-file-chip__actions">
+                                @if (!isReadOnly) {
+                                <button type="button" class="document-chip-btn document-chip-btn--danger"
+                                    (click)="clearPendingDocument()" title="Remove selected file">
+                                    <span class="material-icons">delete_outline</span>
+                                    <span>Remove</span>
+                                </button>
+                                }
+                            </div>
+                        </div>
+                        }
+
+                        @if (documentError) {
+                        <span class="form-error" role="alert">{{ documentError }}</span>
+                        }
+                    </div>
+
+                    <!-- SOURCE URL -->
+                    <div class="form-group form-group--full">
+                        <div class="form-label-with-icon">
+                            <span class="material-icons field-icon">link</span>
+                            <label class="form-label" for="policy-source-url">Source URL</label>
+                        </div>
+                        <div class="input-with-icon">
+                            <span class="material-icons input-icon">link</span>
+                            <input id="policy-source-url" type="url" class="form-control" formControlName="sourceUrl"
+                                placeholder="https://example.gov.in/ministry-portal" />
+                        </div>
+                        <p class="form-helper">Official ministry or departmental web portal for this policy.</p>
+                    </div>
+
+                    <!-- DOCUMENTS REQUIRED / COMPLIANCE -->
+                    <div class="form-group form-group--full">
+                        <div class="form-label-with-icon">
+                            <span class="material-icons field-icon">assignment</span>
+                            <label class="form-label" for="policy-compliance-docs">Compliance &amp; Required
+                                Documents</label>
+                        </div>
+                        <p class="form-helper">
+                            List any mandatory compliance certificates, documents, or clearances required under this
+                            policy.
+                        </p>
+                        <textarea id="policy-compliance-docs" class="form-control form-textarea" rows="4"
+                            formControlName="documentsRequired"
+                            placeholder="e.g. Institutional Registration Certificate, State NOC, Audited Financial Statements, Environmental Clearance"
+                            maxlength="2000"></textarea>
+                        <div class="form-helper-row form-helper-row--end">
+                            <span class="char-counter">
+                                {{ policyForm.get('documentsRequired')?.value?.length || 0 }}/2000 characters
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- IMPLEMENTATION PROCESS -->
+                    <div class="form-group form-group--full">
+                        <div class="form-label-with-icon">
+                            <span class="material-icons field-icon">format_list_numbered</span>
+                            <label class="form-label" for="policy-impl-process">Implementation &amp; Enactment
+                                Workflow</label>
+                        </div>
+                        <p class="form-helper">
+                            Describe the key phases for enactment, nodal monitoring, and periodic compliance review.
+                        </p>
+                        <textarea id="policy-impl-process" class="form-control form-textarea" rows="5"
+                            formControlName="implementationProcess" placeholder="e.g. 1. Official Gazette Notification
+      2. Nodal Implementing Agency Setup
+      3. State and Institutional Stakeholder Onboarding
+      4. Annual Audit &amp; Performance Review" maxlength="2000"></textarea>
+                        <div class="form-helper-row form-helper-row--end">
+                            <span class="char-counter">
+                                {{ policyForm.get('implementationProcess')?.value?.length || 0 }}/2000 characters
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Accuracy Banner -->
+                <div class="accuracy-banner">
+                    <div class="accuracy-banner__icon-box">
+                        <span class="material-icons">verified_user</span>
+                    </div>
+                    <div class="accuracy-banner__content">
+                        <h4 class="accuracy-banner__title">Data Authenticity &amp; Compliance</h4>
+                        <p class="accuracy-banner__desc">
+                            Ensure all URLs point to authorized government portals (.gov.in / .nic.in). This guarantees
+                            integrity across all public PolicyGPT searches.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        }
+
+        <!-- =========================================================
+         STEP 5: REVIEW & SUBMIT
+         ========================================================= -->
+        @if (currentStep === 5) {
+        <div class="policy-layout policy-layout--single">
+            <!-- Review Policy Details Card -->
+            <div class="policy-card">
+                <div class="policy-card__header policy-card__header--split">
+                    <div class="policy-card__header-main">
+                        <div class="policy-card__icon-badge">
+                            <span class="material-icons">find_in_page</span>
+                        </div>
+                        <div>
+                            <h2 class="policy-card__title">Review Policy Details</h2>
+                            <p class="policy-card__subtitle">
+                                Please review all the information below. You can go back and edit any section if needed.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- REVIEW SECTIONS -->
+                <div class="review-sections">
+                    <!-- 1. BASIC INFORMATION -->
+                    <div class="review-block">
+                        <div class="review-block__header">
+                            <div class="review-block__title-group">
+                                <div class="review-block__icon-box">
+                                    <span class="material-icons">policy</span>
+                                </div>
+                                <h3 class="review-block__title">Basic Information</h3>
+                            </div>
+                            <button type="button" class="review-block__btn-edit" (click)="goToStep(1)">
+                                <span class="material-icons">edit</span>
+                                <span>Edit</span>
+                            </button>
+                        </div>
+
+                        <div class="review-grid">
+                            <div class="review-item review-item--full">
+                                <span class="review-item__label">Policy Title</span>
+                                <span class="review-item__colon">:</span>
+                                <span class="review-item__value font-bold">{{ policyForm.get('title')?.value || 'Not
+                                    provided' }}</span>
+                            </div>
+
+                            <div class="review-item">
+                                <span class="review-item__label">Category</span>
+                                <span class="review-item__colon">:</span>
+                                <span class="review-item__value">{{ policyForm.get('category')?.value || 'Not provided'
+                                    }}</span>
+                            </div>
+
+                            <div class="review-item">
+                                <span class="review-item__label">Sector</span>
+                                <span class="review-item__colon">:</span>
+                                <span class="review-item__value">{{ policyForm.get('sector')?.value || 'Not specified'
+                                    }}</span>
+                            </div>
+
+                            <div class="review-item review-item--full">
+                                <span class="review-item__label">Description</span>
+                                <span class="review-item__colon">:</span>
+                                <span class="review-item__value">{{ policyForm.get('description')?.value || 'Not
+                                    provided' }}</span>
+                            </div>
+
+                            <div class="review-item review-item--full">
+                                <span class="review-item__label">Benefits</span>
+                                <span class="review-item__colon">:</span>
+                                <span class="review-item__value">
+                                    @if (filteredBenefits.length > 0) {
+                                    {{ filteredBenefits.join(', ') }}
+                                    } @else {
+                                    <span>Universal access and institutional development</span>
+                                    }
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. CLASSIFICATION & TIMELINE -->
+                    <div class="review-block">
+                        <div class="review-block__header">
+                            <div class="review-block__title-group">
+                                <div class="review-block__icon-box">
+                                    <span class="material-icons">account_balance</span>
+                                </div>
+                                <h3 class="review-block__title">Classification &amp; Timeline</h3>
+                            </div>
+                            <button type="button" class="review-block__btn-edit" (click)="goToStep(2)">
+                                <span class="material-icons">edit</span>
+                                <span>Edit</span>
+                            </button>
+                        </div>
+
+                        <div class="review-grid">
+                            <div class="review-item">
+                                <span class="review-item__label">Ministry</span>
+                                <span class="review-item__colon">:</span>
+                                <span class="review-item__value">{{ policyForm.get('ministry')?.value || 'Not provided'
+                                    }}</span>
+                            </div>
+
+                            <div class="review-item">
+                                <span class="review-item__label">Department</span>
+                                <span class="review-item__colon">:</span>
+                                <span class="review-item__value">{{ policyForm.get('department')?.value || 'Not
+                                    provided' }}</span>
+                            </div>
+
+                            <div class="review-item">
+                                <span class="review-item__label">State / Region</span>
+                                <span class="review-item__colon">:</span>
+                                <span class="review-item__value">{{ policyForm.get('state')?.value || 'All India'
+                                    }}</span>
+                            </div>
+
+                            <div class="review-item">
+                                <span class="review-item__label">Publication Date</span>
+                                <span class="review-item__colon">:</span>
+                                <span class="review-item__value">{{ policyForm.get('publicationDate')?.value || 'Not
+                                    specified' }}</span>
+                            </div>
+
+                            <div class="review-item">
+                                <span class="review-item__label">Effective Date</span>
+                                <span class="review-item__colon">:</span>
+                                <span class="review-item__value">{{ policyForm.get('effectiveDate')?.value || 'Not
+                                    specified' }}</span>
+                            </div>
+
+                            <div class="review-item review-item--full">
+                                <span class="review-item__label">Key Objectives</span>
+                                <span class="review-item__colon">:</span>
+                                <div class="review-item__value">
+                                    @if (filteredHighlights.length > 0) {
+                                    <ul class="bullet-list">
+                                        @for (hl of filteredHighlights; track hl) {
+                                        <li>{{ hl }}</li>
+                                        }
+                                    </ul>
+                                    } @else {
+                                    <span>Standard policy provisions</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. ELIGIBILITY & SCOPE -->
+                    <div class="review-block">
+                        <div class="review-block__header">
+                            <div class="review-block__title-group">
+                                <div class="review-block__icon-box">
+                                    <span class="material-icons">groups</span>
+                                </div>
+                                <h3 class="review-block__title">Eligibility &amp; Scope</h3>
+                            </div>
+                            <button type="button" class="review-block__btn-edit" (click)="goToStep(3)">
+                                <span class="material-icons">edit</span>
+                                <span>Edit</span>
+                            </button>
+                        </div>
+
+                        <div class="review-grid">
+                            <div class="review-item review-item--full">
+                                <span class="review-item__label">Target Beneficiaries</span>
+                                <span class="review-item__colon">:</span>
+                                <span class="review-item__value">
+                                    @if (filteredBeneficiaries.length > 0) {
+                                    @for (b of filteredBeneficiaries; track $index) {
+                                    <span class="review-kv-line">{{ b }}</span>
+                                    }
+                                    } @else {
+                                    <span>Not provided</span>
+                                    }
+                                </span>
+                            </div>
+
+                            <div class="review-item">
+                                <span class="review-item__label">Age Scope</span>
+                                <span class="review-item__colon">:</span>
+                                <span class="review-item__value">{{ formattedAge }}</span>
+                            </div>
+
+                            <div class="review-item">
+                                <span class="review-item__label">Gender</span>
+                                <span class="review-item__colon">:</span>
+                                <span class="review-item__value">{{ policyForm.get('gender')?.value || 'All' }}</span>
+                            </div>
+
+                            <div class="review-item">
+                                <span class="review-item__label">Income Ceiling</span>
+                                <span class="review-item__colon">:</span>
+                                <span class="review-item__value">{{ formattedIncome }}</span>
+                            </div>
+
+                            <div class="review-item">
+                                <span class="review-item__label">Qualification Level</span>
+                                <span class="review-item__colon">:</span>
+                                <span class="review-item__value">{{ policyForm.get('education')?.value || 'All levels'
+                                    }}</span>
+                            </div>
+
+                            @if (conditionBlocks.length > 0) {
+                            <div class="review-item review-item--full">
+                                <span class="review-item__label">Additional Conditions</span>
+                                <span class="review-item__colon">:</span>
+                                <span class="review-item__value">
+                                    @for (block of conditionBlocks; track $index) {
+                                    @if (blockHasContent(block)) {
+                                    <span class="review-kv-line">
+                                        @if (block.keyword.trim()) {
+                                        <strong>{{ block.keyword.trim() }}</strong>{{ conditionBlockValues(block).length
+                                        ? ': ' + conditionBlockValues(block).join(', ') : '' }}
+                                        } @else {
+                                        {{ conditionBlockValues(block).join(', ') }}
+                                        }
+                                    </span>
+                                    }
+                                    }
+                                </span>
+                            </div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- 4. DOCUMENTS & LINKS -->
+                    <div class="review-block">
+                        <div class="review-block__header">
+                            <div class="review-block__title-group">
+                                <div class="review-block__icon-box">
+                                    <span class="material-icons">link</span>
+                                </div>
+                                <h3 class="review-block__title">Documents &amp; Links</h3>
+                            </div>
+                            <button type="button" class="review-block__btn-edit" (click)="goToStep(4)">
+                                <span class="material-icons">edit</span>
+                                <span>Edit</span>
+                            </button>
+                        </div>
+
+                        <div class="review-grid">
+                            <div class="review-item review-item--full">
+                                <span class="review-item__label">Policy Document URL</span>
+                                <span class="review-item__colon">:</span>
+                                <span class="review-item__value">
+                                    @if (policyForm.get('documentUrl')?.value) {
+                                    <a [href]="policyForm.get('documentUrl')?.value" target="_blank"
+                                        rel="noopener noreferrer" class="link-external">
+                                        {{ policyForm.get('documentUrl')?.value }}
+                                        <span class="material-icons">open_in_new</span>
+                                    </a>
+                                    <span class="review-doc-badge review-doc-badge--link">External link</span>
+                                    } @else {
+                                    <span>Not provided</span>
+                                    }
+                                </span>
+                            </div>
+
+                            <div class="review-item review-item--full">
+                                <span class="review-item__label">Uploaded Document</span>
+                                <span class="review-item__colon">:</span>
+                                <span class="review-item__value">
+                                    @if (existingDocument) {
+                                    <span class="review-doc-name">
+                                        <span class="material-icons review-doc-icon">picture_as_pdf</span>
+                                        {{ existingDocument.document_name }} ({{ formatFileSize(existingDocument.file_size)
+                                        }})
+                                    </span>
+                                    <span class="review-doc-badge">Uploaded file</span>
+                                    <span class="review-doc-links">
+                                        <button type="button" class="link-external link-button"
+                                            (click)="previewExistingDocument()">
+                                            Preview
+                                            <span class="material-icons">visibility</span>
+                                        </button>
+                                        <span class="review-doc-sep">·</span>
+                                        <button type="button" class="link-external link-button"
+                                            (click)="downloadExistingDocument()" [disabled]="isDownloadingDocument">
+                                            Download
+                                            <span class="material-icons">download</span>
+                                        </button>
+                                    </span>
+                                    } @else if (pendingDocumentFile) {
+                                    <span class="review-doc-name">
+                                        <span class="material-icons review-doc-icon">picture_as_pdf</span>
+                                        {{ pendingDocumentFile.name }} ({{ formatFileSize(pendingDocumentFile.size) }})
+                                    </span>
+                                    <span class="review-doc-badge">Uploaded file</span>
+                                    <span class="review-doc-note">Selected — uploads when the draft is saved.</span>
+                                    } @else if (documentUploading) {
+                                    <span>Uploading… {{ documentProgress }}%</span>
+                                    } @else {
+                                    <span>Not provided</span>
+                                    }
+                                    @if (documentError) {
+                                    <span class="form-error review-doc-error">{{ documentError }}</span>
+                                    }
+                                </span>
+                            </div>
+
+                            <div class="review-item review-item--full">
+                                <span class="review-item__label">Source URL</span>
+                                <span class="review-item__colon">:</span>
+                                <span class="review-item__value">
+                                    @if (policyForm.get('sourceUrl')?.value) {
+                                    <a [href]="policyForm.get('sourceUrl')?.value" target="_blank"
+                                        rel="noopener noreferrer" class="link-external">
+                                        {{ policyForm.get('sourceUrl')?.value }}
+                                        <span class="material-icons">open_in_new</span>
+                                    </a>
+                                    } @else {
+                                    <span>Not provided</span>
+                                    }
+                                </span>
+                            </div>
+
+                            <div class="review-item review-item--full">
+                                <span class="review-item__label">Compliance Documents</span>
+                                <span class="review-item__colon">:</span>
+                                <span class="review-item__value">{{ policyForm.get('documentsRequired')?.value || 'None
+                                    required' }}</span>
+                            </div>
+
+                            <div class="review-item review-item--full">
+                                <span class="review-item__label">Implementation Workflow</span>
+                                <span class="review-item__colon">:</span>
+                                <span class="review-item__value pre-wrap">{{
+                                    policyForm.get('implementationProcess')?.value || 'Standard administrative
+                                    implementation' }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5. DECLARATION (GREEN BOX) -->
+                    <div class="declaration-card"
+                        [class.is-invalid]="stepSubmitted[5] && policyForm.get('declarationAgreed')?.invalid">
+                        <div class="declaration-card__header">
+                            <div class="declaration-card__icon-box">
+                                <span class="material-icons">verified_user</span>
+                            </div>
+                            <div class="declaration-card__body">
+                                <h4 class="declaration-card__title">Official Policy Declaration</h4>
+                                <p class="declaration-card__text">
+                                    I hereby declare that this policy entry is accurate and grounded in official
+                                    government gazette records. Any deliberate misinformation may lead to rejection and
+                                    administrative review.
+                                </p>
+                            </div>
+                            <label class="declaration-checkbox">
+                                <input type="checkbox" formControlName="declarationAgreed" />
+                                <span>I agree to the above declaration</span>
+                            </label>
+                        </div>
+                        @if (stepSubmitted[5] && policyForm.get('declarationAgreed')?.invalid) {
+                        <span class="form-error declaration-error">
+                            Please acknowledge and accept the declaration to proceed.
+                        </span>
+                        }
+                    </div>
+
+                    @if (errorMessage) {
+                    <div class="policy-alert policy-alert--danger" role="alert" style="margin-top: 1.5rem;">
+                        <span class="material-icons">error_outline</span>
+                        <div class="policy-alert__content">
+                            <p>{{ errorMessage }}</p>
+                        </div>
+                        <button type="button" class="policy-alert__close" (click)="errorMessage = null"
+                            aria-label="Dismiss error">
+                            <span class="material-icons">close</span>
+                        </button>
+                    </div>
+                    }
+                </div>
+            </div>
+        </div>
+        }
+
+        <!-- =========================================================
+         STICKY FOOTER ACTIONS
+         ========================================================= -->
+        <div class="policy-create__footer">
+            <div class="policy-create__footer-left"></div>
+
+            <div class="policy-create__footer-right">
+                @if (currentStep > 1) {
+                <button type="button" class="btn btn-outline" (click)="prevStep()">
+                    <span class="material-icons">arrow_back</span>
+                    <span>Previous</span>
+                </button>
+                } @else {
+                <button type="button" class="btn btn-outline" (click)="cancel()">
+                    <span class="material-icons">arrow_back</span>
+                    <span>Cancel</span>
+                </button>
+                }
+
+                @if (currentStep < totalSteps) { <button type="button" class="btn btn-primary" (click)="nextStep()">
+                    <span>Next</span>
+                    <span class="material-icons">arrow_forward</span>
+                    </button>
+                    } @else {
+                    <!-- STEP 5 FINAL ACTION -->
+                    @if (isAdmin) {
+                    <!-- ADMIN Submit -->
+                    <button type="submit" class="btn btn-primary btn-submit-action" (click)="onSubmit($event)"
+                        [disabled]="isReadOnly || isSubmitting || isApproving || isSaving || modalType !== null">
+                        <span class="material-icons">check_circle</span>
+                        <span>Submit</span>
+                    </button>
+                    } @else {
+                    <!-- GOVERNMENT SUBMIT FOR APPROVAL -->
+                    <button type="submit" class="btn btn-primary btn-submit-action" (click)="onSubmit($event)"
+                        [disabled]="isReadOnly || isSubmitting || isApproving || isSaving || modalType !== null">
+                        <span class="material-icons">send</span>
+                        <span>Submit for Approval</span>
+                    </button>
+                    }
+                    }
+            </div>
+        </div>
+    </form>
+
+    <!-- =========================================================
+   WORKFLOW MODAL
+   ========================================================= -->
+    @if (modalType !== null) {
+    <div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="policy-workflow-modal-title">
+
+        <div class="modal-dialog">
+            <div class="modal-content">
+
+                <div class="modal-icon-success" [class.modal-icon-confirm]="modalType === 'add-more'">
+                    <span class="material-icons">
+                        @if (modalType === 'submitted') {
+                        check_circle
+                        } @else if (modalType === 'pending') {
+                        schedule
+                        } @else if (modalType === 'add-more') {
+                        add_circle
+                        } @else {
+                        check_circle
+                        }
+                    </span>
+                </div>
+
+                <h3 id="policy-workflow-modal-title" class="modal-title">
+                    {{ modalTitle }}
+                </h3>
+
+                <p class="modal-message">
+                    {{ modalMessage }}
+                </p>
+
+                <div class="modal-actions">
+
+                    @if (modalType === 'submitted' || modalType === 'pending') {
+                    <button type="button" class="btn btn-primary modal-btn-confirm" [disabled]="isApproving"
+                        (click)="onModalOk()">
+                        <span class="material-icons">check_circle</span>
+                        <span>OK</span>
+                    </button>
+
+                    } @else if (modalType === 'add-more') {
+
+                    <button type="button" class="btn btn-primary modal-btn-confirm" (click)="onAddMorePolicy()">
+                        <span class="material-icons">add</span>
+                        <span>YES</span>
+                    </button>
+
+                    <button type="button" class="btn modal-btn-secondary" (click)="onFinishAddingPolicies()">
+                        <span class="material-icons">list_alt</span>
+                        <span>NO</span>
+                    </button>
+
+                    } @else {
+
+                    <button type="button" class="btn btn-primary modal-btn-confirm" (click)="onModalOk()">
+                        <span class="material-icons">check_circle</span>
+                        <span>OK</span>
+                    </button>
+
+                    }
+
+                </div>
+            </div>
+        </div>
+    </div>
+    }
+
+    <!-- Pre-action confirmation (Save as Draft / Submit) -->
+    <app-confirm-modal [isOpen]="confirmModalOpen" [title]="confirmTitle" [message]="confirmMessage"
+        [messageBefore]="confirmMessageBefore" [highlightText]="confirmHighlight" [messageAfter]="confirmMessageAfter"
+        [parseQuotes]="confirmParseQuotes" [variant]="confirmVariant" [isLoading]="confirmLoading"
+        [errorMessage]="confirmErrorMessage" [confirmText]="confirmText" [showCancel]="true"
+        (confirmed)="onConfirmModalConfirmed()" (cancelled)="onConfirmModalCancelled()">
+    </app-confirm-modal>
+
+</div>

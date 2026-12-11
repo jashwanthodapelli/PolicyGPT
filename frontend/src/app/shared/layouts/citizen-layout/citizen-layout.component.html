@@ -1,0 +1,230 @@
+<div class="dash-layout" [class.dash-layout--sidebar-collapsed]="sidebarCollapsed"
+    [class.dash-layout--mobile-menu-open]="mobileMenuOpen">
+
+
+    <!-- =====================================================
+       MOBILE OVERLAY
+       ===================================================== -->
+
+    @if (mobileMenuOpen) {
+
+    <button type="button" class="dash-overlay" aria-label="Close navigation menu" (click)="closeMobileMenu()"></button>
+
+    }
+
+
+    <!-- =====================================================
+       TOPBAR
+       ===================================================== -->
+
+    <app-topbar [showMenuToggle]="true" [sidebarCollapsed]="sidebarCollapsed" (menuToggle)="toggleSidebar()" (logoClick)="closeMobileMenu()"></app-topbar>
+
+
+    <!-- =====================================================
+       SIDEBAR
+       ===================================================== -->
+
+    <aside class="dash-sidebar" [class.dash-sidebar--collapsed]="sidebarCollapsed"
+        [class.dash-sidebar--mobile-open]="mobileMenuOpen">
+
+        <nav class="dash-nav" aria-label="Main navigation">
+
+            @for (
+            item of navItems;
+            track item.label
+            ) {
+
+            @if (item.children && item.children.length > 0) {
+
+            <button type="button" class="dash-nav__item dash-nav__users-toggle" [class.dash-nav__item--active]="
+                analyticsMenuOpen || isAnalyticsRouteActive()
+            " (click)="onAnalyticsNavClick($event)" [attr.title]="
+              sidebarCollapsed
+                ? item.label
+                : null
+            " [attr.aria-expanded]="analyticsMenuOpen">
+
+                <span class="material-icons dash-nav__icon" aria-hidden="true">
+                    {{ item.icon }}
+                </span>
+
+                <span class="dash-nav__label">
+                    {{ item.label }}
+                </span>
+
+                <span class="material-icons dash-nav__chevron" [class.dash-nav__chevron--open]="analyticsMenuOpen"
+                    (click)="toggleAnalyticsMenuOnly($event)" [attr.title]="'Toggle ' + item.label + ' submenu'">
+                    chevron_right
+                </span>
+
+            </button>
+
+            @if (analyticsMenuOpen && !sidebarCollapsed) {
+
+            <div class="dash-nav__submenu" [attr.aria-label]="item.label">
+
+                @for (
+                child of item.children;
+                track child.label
+                ) {
+
+                <a class="dash-nav__submenu-item" [routerLink]="child.route"
+                    routerLinkActive="dash-nav__submenu-item--active" [routerLinkActiveOptions]="{ exact: true }"
+                    (click)="closeMobileMenu()">
+
+                    <span class="material-icons" aria-hidden="true">
+                        {{ child.icon }}
+                    </span>
+
+                    <span>
+                        {{ child.label }}
+                    </span>
+
+                </a>
+
+                }
+
+            </div>
+
+            }
+
+            } @else {
+
+            <a class="dash-nav__item" [routerLink]="item.route" routerLinkActive="dash-nav__item--active"
+                [routerLinkActiveOptions]="{
+            exact: item.route === '/dashboard/citizen'
+          }" (click)="closeMobileMenu()" [attr.title]="
+            sidebarCollapsed
+              ? item.label
+              : null
+          ">
+
+                <span class="material-icons dash-nav__icon" aria-hidden="true">
+                    {{ item.icon }}
+                </span>
+
+                <span class="dash-nav__label">
+                    {{ item.label }}
+                </span>
+
+            </a>
+
+            }
+
+            }
+
+        </nav>
+
+
+        <!-- ===================================================
+         SIDEBAR FOOTER
+         =================================================== -->
+
+        <div class="dash-sidebar__footer">
+
+
+            <!-- PROFILE -->
+
+            <a routerLink="/dashboard/citizen/profile" routerLinkActive="dash-nav__item--active"
+                [routerLinkActiveOptions]="{
+          exact: true
+        }" class="dash-nav__item" (click)="closeMobileMenu()" [attr.title]="
+          sidebarCollapsed
+            ? 'Profile'
+            : null
+        ">
+
+                <span class="material-icons dash-nav__icon">
+                    account_circle
+                </span>
+
+                <span class="dash-nav__label">
+                    Profile
+                </span>
+
+            </a>
+
+
+            <!-- SETTINGS -->
+
+            <a routerLink="/dashboard/citizen/settings" routerLinkActive="dash-nav__item--active"
+                [routerLinkActiveOptions]="{
+          exact: true
+        }" class="dash-nav__item" (click)="closeMobileMenu()" [attr.title]="
+          sidebarCollapsed
+            ? 'Settings'
+            : null
+        ">
+
+                <span class="material-icons dash-nav__icon">
+                    settings
+                </span>
+
+                <span class="dash-nav__label">
+                    Settings
+                </span>
+
+            </a>
+
+
+            <!-- LOGOUT -->
+
+            <button type="button" class="dash-nav__item dash-nav__logout" (click)="logout()" [attr.title]="
+          sidebarCollapsed
+            ? 'Logout'
+            : null
+        ">
+
+                <span class="material-icons dash-nav__icon">
+                    logout
+                </span>
+
+                <span class="dash-nav__label">
+                    Logout
+                </span>
+
+            </button>
+
+        </div>
+
+    </aside>
+
+
+    <!-- =====================================================
+       MAIN
+       ===================================================== -->
+
+    <div class="dash-main-container">
+
+        <main class="dash-main">
+
+            <div class="dash-content">
+
+                <!-- IMPORTANT -->
+                <!-- CitizenComponent loads here -->
+
+                <router-outlet></router-outlet>
+
+            </div>
+
+        </main>
+
+
+        <!-- FOOTER -->
+
+        <app-footer></app-footer>
+
+    </div>
+
+
+    <!-- =====================================================
+       LOGOUT MODAL
+       ===================================================== -->
+
+    @if (showLogoutModal) {
+
+    <app-logout-confirm (confirm)="confirmLogout()" (cancel)="cancelLogout()"></app-logout-confirm>
+
+    }
+
+</div>

@@ -1,0 +1,357 @@
+<div class="organization-dashboard">
+
+  <!-- =====================================================
+       WELCOME SECTION
+  ====================================================== -->
+
+  <section class="dash-welcome">
+
+    <div class="dash-welcome__text">
+
+      <p class="dash-welcome__eyebrow">
+        ORGANIZATION DASHBOARD
+      </p>
+
+      <h1 class="dash-welcome__title">
+        Welcome back, <span class="dash-welcome__title-user">{{ userName }}</span>!
+      </h1>
+
+      <p class="dash-welcome__sub">
+        Discover policies, schemes and insights that help your organization make informed decisions.
+      </p>
+
+    </div>
+
+
+    <!-- Dashboard hero photo is applied via .dash-welcome background
+         (/images/image.png). The retired CSS building illustration
+         was removed so it never covers the photo. -->
+
+  </section>
+
+
+  <!-- =====================================================
+       STATISTICS (4 Standard KPI Cards)
+  ====================================================== -->
+
+  <section class="dash-stats" aria-label="Organization dashboard statistics">
+
+    @for (stat of organizationStats; track stat.label) {
+
+    <article class="dash-stat-card">
+
+      <div class="dash-stat-card__icon" [ngClass]="'dash-stat-card__icon--' + stat.color">
+        <span class="material-icons" aria-hidden="true">
+          {{ stat.icon }}
+        </span>
+      </div>
+
+      <div class="dash-stat-card__content">
+        @if (loadingStats) {
+        <p class="dash-stat-card__value">—</p>
+        } @else {
+        <p class="dash-stat-card__value" [appCountUp]="stat.value ?? 0">{{ stat.value ?? 0 }}</p>
+        }
+
+        <p class="dash-stat-card__label">{{ stat.label }}</p>
+
+        @if (!loadingStats && stat.sub) {
+        <p class="dash-stat-card__sub">{{ stat.sub }}</p>
+        }
+      </div>
+
+    </article>
+
+    }
+
+  </section>
+
+
+  <!-- =====================================================
+       ROW 1 PANELS: RECENT ACTIVITY & QUICK ACTIONS
+  ====================================================== -->
+
+  <section class="dash-panels">
+
+
+    <!-- RECENT ACTIVITY PANEL -->
+
+    <article class="dash-panel">
+
+      <div class="dash-panel__header">
+
+        <h2>
+          Recent Activity
+        </h2>
+
+        <button type="button" class="dash-panel__link" (click)="viewHistory()">
+          View All
+        </button>
+
+      </div>
+
+      @if (loadingActivity) {
+      <div class="dash-panel-loading">
+        <p>Loading activity...</p>
+      </div>
+      } @else if (recentActivity.length === 0) {
+      <div class="dash-panel-empty">
+        <span class="material-icons">history</span>
+        <p>No recent activity</p>
+        <small>Your policy and scheme activity will appear here.</small>
+      </div>
+      } @else {
+
+      <ul class="dash-list">
+
+        @for (activity of recentActivity; track activity.title) {
+
+        <li class="dash-list__item" (click)="viewActivity(activity)" style="cursor: pointer;">
+
+          <div class="dash-list__icon-wrap" [ngStyle]="activity.catStyle">
+
+            <span class="material-icons">
+              {{ activity.catIcon }}
+            </span>
+
+          </div>
+
+          <div class="dash-list__details">
+
+            <p class="dash-list__title">
+              {{ activity.title }}
+            </p>
+
+            <p class="dash-list__meta">
+              {{ activity.description }} • <small>{{ activity.date }}</small>
+            </p>
+
+          </div>
+
+          <button type="button" class="dash-list__action" (click)="viewActivity(activity); $event.stopPropagation()">
+            View Details
+          </button>
+
+        </li>
+
+        }
+
+      </ul>
+
+      }
+
+      <button type="button" class="dash-panel__footer-link" (click)="viewHistory()">
+        View Full History
+        <span class="material-icons">
+          arrow_forward
+        </span>
+      </button>
+
+    </article>
+
+
+    <!-- QUICK ACTIONS PANEL -->
+
+    <article class="dash-panel">
+
+      <div class="dash-panel__header">
+
+        <h2>
+          Quick Actions
+        </h2>
+
+        <span class="dash-panel__link" style="opacity: 0.7;">
+          Shortcuts
+        </span>
+
+      </div>
+
+      <div class="dash-quick-actions-grid">
+
+        @for (action of quickActions; track action.title) {
+
+        <button type="button" class="dash-quick-action-card" (click)="navigateTo(action.route)">
+
+          <div class="dash-quick-action-card__icon">
+            <span class="material-icons">
+              {{ action.icon }}
+            </span>
+          </div>
+
+          <div class="dash-quick-action-card__content">
+            <strong>{{ action.title }}</strong>
+            <small>{{ action.description }}</small>
+          </div>
+
+          <span class="material-icons dash-quick-action-card__arrow">
+            arrow_forward
+          </span>
+
+        </button>
+
+        }
+
+      </div>
+
+      <button type="button" class="dash-panel__footer-link" (click)="searchPolicies()">
+        Explore Platform Tools
+        <span class="material-icons">
+          arrow_forward
+        </span>
+      </button>
+
+    </article>
+
+  </section>
+
+
+  <!-- =====================================================
+       ROW 2 PANELS: SECTOR INSIGHTS & SAVED ITEMS
+  ====================================================== -->
+
+  <section class="dash-panels dash-panels--bottom">
+
+
+    <!-- ORGANIZATION INSIGHTS PANEL -->
+
+    <article class="dash-panel">
+
+      <div class="dash-panel__header">
+
+        <h2>
+          Organization Insights
+        </h2>
+
+        <button type="button" class="dash-panel__link" (click)="viewInsights()">
+          View Analytics
+        </button>
+
+      </div>
+
+      <p class="dash-panel-subtext">
+        Understand key development sectors your organization accesses most.
+      </p>
+
+      <div class="dash-insights-body">
+
+        <div class="dash-sector-list">
+
+          @for (sector of sectorInsights; track sector.name) {
+
+          <div class="dash-sector-item">
+
+            <div class="dash-sector-item__top">
+
+              <div class="dash-sector-item__name">
+                <span class="material-icons" [ngStyle]="{ color: sector.catStyle.color }">{{ sector.catIcon }}</span>
+                <span>{{ sector.name }}</span>
+              </div>
+
+              <strong>{{ sector.percentage }}%</strong>
+
+            </div>
+
+            <div class="dash-sector-item__track">
+              <div class="dash-sector-item__progress" [style.width]="getSectorWidth(sector.percentage)"></div>
+            </div>
+
+          </div>
+
+          }
+
+        </div>
+
+      </div>
+
+      <button type="button" class="dash-panel__footer-link" (click)="viewInsights()">
+        View Detailed Analytics
+        <span class="material-icons">
+          arrow_forward
+        </span>
+      </button>
+
+    </article>
+
+
+    <!-- RECENTLY SAVED ITEMS PANEL -->
+
+    <article class="dash-panel">
+
+      <div class="dash-panel__header">
+
+        <h2>
+          Recently Saved
+        </h2>
+
+        <button type="button" class="dash-panel__link" (click)="viewSavedItems()">
+          View All
+        </button>
+
+      </div>
+
+      @if (loadingSavedItems) {
+      <div class="dash-panel-loading">
+        <p>Loading saved items...</p>
+      </div>
+      } @else if (savedItems.length === 0) {
+      <div class="dash-panel-empty">
+        <span class="material-icons">bookmark_border</span>
+        <p>No saved items yet</p>
+        <small>Save policies and schemes to access them quickly later.</small>
+      </div>
+      } @else {
+
+      <ul class="dash-list">
+
+        @for (item of savedItems; track item.name) {
+
+        <li class="dash-list__item" (click)="item.type === 'policy' ? viewPolicy(item.name) : viewScheme(item.name)" style="cursor: pointer;">
+
+          <div class="dash-list__icon-wrap" [ngStyle]="item.catStyle">
+
+            <span class="material-icons">
+              {{ item.catIcon }}
+            </span>
+
+          </div>
+
+          <div class="dash-list__details">
+
+            <p class="dash-list__title">
+              {{ item.name }}
+            </p>
+
+            <p class="dash-list__meta">
+              @if (item.ministry?.trim()) {
+              {{ item.ministry }} •
+              }
+              Saved on {{ item.savedOn }}
+            </p>
+
+          </div>
+
+          <button type="button" class="dash-list__action"
+            (click)="item.type === 'policy' ? viewPolicy(item.name) : viewScheme(item.name); $event.stopPropagation()">
+            View
+          </button>
+
+        </li>
+
+        }
+
+      </ul>
+
+      }
+
+      <button type="button" class="dash-panel__footer-link" (click)="viewSavedItems()">
+        Manage All Saved Items
+        <span class="material-icons">
+          arrow_forward
+        </span>
+      </button>
+
+    </article>
+
+  </section>
+
+</div>
