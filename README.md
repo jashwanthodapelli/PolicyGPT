@@ -4,7 +4,7 @@
 
 PolicyGPT is a full-stack web application that helps users discover government policies and schemes, compare policies, check scheme eligibility, and access relevant information through a centralized platform.
 
-🌐 **Live Website:** [https://policygpt-india.vercel.app/](https://policygpt-india.vercel.app/)
+🌐 **Live Website:** https://policygpt-frontend-three.vercel.app/
 
 ## ✨ Features
 
